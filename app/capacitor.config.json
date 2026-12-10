@@ -1,0 +1,12 @@
+{
+  "appId": "uz.chesshop.game",
+  "appName": "ChessHop",
+  "webDir": "www",
+  "backgroundColor": "#e4ecff",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}

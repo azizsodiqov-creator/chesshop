@@ -1,0 +1,13 @@
+Chess Hop - audio credits (all CC0 1.0, public domain; credit not required)
+
+Music: "8bit Action Stage Select" by MintoDog - https://opengameart.org/content/8bit-action-stage-select (CC0)
+  music_classic = select_plains_bpm100, music_fruits = select_beach_bpm100, music_countries = select_mountain_bpm120,
+  music_uzbek = select_castle_bpm95, music_space = select_underground_bpm80, music_newyear = select_snow_bpm85,
+  music_navruz = select_forest_bpm85, music_party = select_amusement_park_bpm115
+
+Sound effects by Kenney (www.kenney.nl), CC0:
+  "Interface Sounds" - https://kenney.nl/assets/interface-sounds : land (drop_002), perfect (glass_001), click (select_002),
+     unlock (confirmation_002), piano (pluck_002), wobble (toggle_003 x3)
+  "Digital Audio" - https://kenney.nl/assets/digital-audio : jump (phase_jump_1), coin (high_up), bonus (power_up_5),
+     fall (low_down), charge (phaser_up_3)
+Files were converted to MP3; wobble was edited (three copies of one sound).

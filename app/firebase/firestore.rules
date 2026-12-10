@@ -1,0 +1,23 @@
+rules_version = '2';
+// Chess Hop ranking: everyone can read, each player writes only their own row.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /scores/{uid} {
+      allow read: if true;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nick', 'cc', 'best', 'games', 't'])
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() > 0
+        && request.resource.data.nick.size() <= 16
+        && request.resource.data.cc is string
+        && request.resource.data.cc.size() == 2
+        && request.resource.data.best is int
+        && request.resource.data.best >= 0
+        && request.resource.data.best < 100000
+        && request.resource.data.games is int
+        && request.resource.data.t is int;
+    }
+  }
+}

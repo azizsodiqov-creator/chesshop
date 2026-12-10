@@ -1,0 +1,23 @@
+# secrets — never commit
+keys/
+*.jks
+*.keystore
+keystore.properties
+*KALIT*
+.env*
+google-services.json
+# build output / local data
+/out/
+/pg/
+/v11/
+/v11test/
+/src/
+node_modules/
+build/
+.gradle/
+local.properties
+*.aab
+*.apk
+*.zip
+app/android/app/src/main/assets/public/
+app/playgama/

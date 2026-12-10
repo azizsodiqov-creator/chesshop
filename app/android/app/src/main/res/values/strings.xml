@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ChessHop</string>
+    <string name="title_activity_main">ChessHop</string>
+    <string name="package_name">uz.chesshop.game</string>
+    <string name="custom_url_scheme">uz.chesshop.game</string>
+</resources>

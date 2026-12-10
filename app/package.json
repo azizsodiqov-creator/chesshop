@@ -1,0 +1,20 @@
+{
+  "name": "chess-hop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chess Hop - hop a chess piece from tile to tile",
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor-community/admob": "^9.0.0",
+    "cordova-plugin-purchase": "^13.20.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
+}
