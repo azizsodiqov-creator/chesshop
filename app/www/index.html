@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0e1424">
 <title>ChessHop: Play &amp; Learn</title>
+<meta name="claude:search" content="A mobile chess app: play cartoon bot opponents from beginner to grandmaster strength, solve daily and rated puzzles, race the clock in puzzle rush, and review games with an engine coach. Dark navy interface with illustrated bots, achievements and avatars; online play needs the Android app.">
 <!-- ChessHop: Play & Learn. Free software under GPL-3.0 (see chess/LICENSE.txt). -->
 <link rel="stylesheet" href="chess/cg/chessground.base.css">
 <link rel="stylesheet" href="chess/cg/chessground.cburnett.css">
@@ -176,6 +177,13 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 .clk.on{background:#eef2ff;color:#0e1424}.clk.on.low{background:var(--bad);color:#fff}.clk[hidden]{display:none}
 .exitm{padding:16px!important}.exitm .box{max-width:340px;gap:0;padding:0 16px}.exitm h3{margin:0;height:64px;display:grid;place-items:center}
 .exitm .adslot{height:290px;display:grid;place-items:center;margin:0 -4px;border-radius:12px;background:var(--bg)}.exitm .row{height:64px;align-items:center;gap:10px;display:flex}.exitm .row .btn{flex:1}
+.soon.new{background:var(--ok);color:#fff}
+.orat{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1f3a8a,#2f5bff);border-radius:18px;padding:12px 16px}.orat img.im{width:64px;height:64px}.orat b{display:block;font-size:30px;color:var(--gold)}.orat small{color:#dfe5ff;font-size:12.5px}
+.otcs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.otc{background:var(--card);border-radius:14px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent}.otc b{font-size:16px}.otc small{color:var(--muted);font-size:11.5px}.otc.sel{border-color:var(--gold);background:var(--card2)}
+.ostat{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.ostat p{margin:0}.ostat .bad{color:var(--bad)}.ostat .btn{min-width:200px}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--card2);border-top-color:var(--gold);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.drawbar{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:8px 10px;margin:4px 0;font-weight:700;font-size:13.5px}.drawbar span{flex:1}.drawbar[hidden]{display:none}
+#eSub{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -191,7 +199,7 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
     <button class="card daily wide" id="goDaily"><div class="mini" id="dailyMini"></div><div style="flex:1"><b data-t="daily"></b><br><small id="dailySub"></small></div><img class="ic dl" src="img/ic_streak.webp" alt=""></button>
     <button class="card" id="goPuz"><img class="ic" src="img/ic_puzzles.webp" alt=""><b data-t="puzzles"></b><small data-t="puzzlesD"></small></button>
     <button class="card" id="goRush"><img class="ic" src="img/ic_rush.webp" alt=""><b data-t="rush"></b><small data-t="rushD"></small></button>
-    <button class="card" id="goOnline"><span class="soon" data-t="soon"></span><img class="ic" src="img/ic_online.webp" alt=""><b data-t="online"></b><small data-t="onlineD"></small></button>
+    <button class="card" id="goOnline"><span class="soon new" data-t="newBadge"></span><img class="ic" src="img/ic_online.webp" alt=""><b data-t="online"></b><small data-t="onlineD"></small></button>
     <button class="card" id="goLearn"><span class="soon" data-t="soon"></span><img class="ic" src="img/ic_learn.webp" alt=""><b data-t="learn"></b><small data-t="learnD"></small></button>
     <button class="card" id="goAnalysis"><img class="ic" src="img/ic_analysis.webp" alt=""><b data-t="analysis"></b><small data-t="analysisD"></small></button>
     <button class="card" id="goHop"><img class="ic" src="img/ic_arcade.webp" alt=""><b data-t="arcade"></b><small data-t="arcadeD"></small></button>
@@ -209,6 +217,31 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 <div class="screen" id="s-ach" hidden>
   <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="achs"></h2><span class="achc" id="achCount"></span></div>
   <div class="achs" id="achList"></div>
+</div>
+
+<div class="screen" id="s-online" hidden>
+  <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="online"></h2></div>
+  <div class="orat"><img class="im" src="img/ic_online.webp" alt=""><div><small data-t="onlineRating"></small><b id="oRat">1200</b><small id="oGames"></small></div></div>
+  <div class="sect" data-t="timeCtl"></div>
+  <div class="otcs" id="oTcs"></div>
+  <div class="ostat" id="oStatus"></div>
+  <div class="sticky"><button class="btn pri" id="oFind" style="width:100%" data-t="findOpp"></button></div>
+</div>
+
+<div class="screen" id="s-og" hidden>
+  <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="ogTitle"></h2><button class="ib" id="oFlip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></div>
+  <div class="wide-col"><div class="pbar"><span class="av" id="ooAv"></span><div class="nm"><b id="ooName"></b><small id="ooSub"></small></div><span class="clk" id="ooClk"></span></div></div>
+  <div class="boardWrap"><div class="cgw" id="oBoard"></div></div>
+  <div class="wide-col">
+    <div class="pbar"><span class="av" id="omAv"></span><div class="nm"><b id="omName"></b><small id="omSub"></small></div><span class="clk" id="omClk"></span></div>
+    <div class="drawbar" id="oDrawBar" hidden><span data-t="oppOffersDraw"></span><button class="btn sm" id="oDecline" data-t="decline"></button><button class="btn sm pri" id="oAccept" data-t="accept"></button></div>
+    <div class="say" id="oNote"></div>
+    <div class="moves" id="oMoves"></div>
+    <div class="acts">
+      <button class="btn" id="oDraw"><span>½</span><small data-t="offerDraw"></small></button>
+      <button class="btn" id="oResign"><span>🏳️</span><small data-t="resign"></small></button>
+    </div>
+  </div>
 </div>
 
 <div class="screen" id="s-bots" hidden>

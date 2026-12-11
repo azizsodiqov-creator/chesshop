@@ -45,6 +45,32 @@
         ".write": "auth != null && auth.uid == $uid",
         ".validate": "newData.val() == null || (newData.isNumber() && newData.val() <= now + 60000)"
       }
+    },
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['n','r']) && newData.child('n').isString() && newData.child('n').val().length <= 24 && newData.child('r').isNumber() && newData.child('r').val() >= 100 && newData.child('r').val() <= 3500"
+      }
+    },
+    "queue": {
+      "$tc": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "t"
+        ],
+        "$uid": {
+          ".write": "auth != null && (auth.uid == $uid || (data.exists() && newData.exists() && !data.child('g').exists() && newData.child('t').val() == data.child('t').val() && newData.child('r').val() == data.child('r').val() && newData.child('u').val() == data.child('u').val()))",
+          ".validate": "newData.val() == null || (newData.hasChildren(['r','t','u']) && newData.child('r').isNumber() && newData.child('u').val() == $uid && $tc.length <= 8)"
+        }
+      }
+    },
+    "games": {
+      "$gid": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && (newData.child('w').val() == auth.uid || newData.child('b').val() == auth.uid)) || (data.exists() && (data.child('w').val() == auth.uid || data.child('b').val() == auth.uid)))",
+        ".validate": "newData.hasChildren(['w','b','tc','st']) && (!data.exists() || (newData.child('w').val() == data.child('w').val() && newData.child('b').val() == data.child('b').val())) && (!newData.child('m').exists() || newData.child('m').val().length <= 3000)"
+      }
     }
   }
 }
