@@ -1,5 +1,7 @@
 /* ChessHop: Play & Learn — main app. GPL-3.0-or-later. */
 const TESTING=true;
+if(TESTING){const sh=m=>{let e=document.getElementById('errbar');if(!e){e=document.createElement('div');e.id='errbar';e.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#c0262d;color:#fff;font:12px monospace;padding:6px 8px;max-height:30vh;overflow:auto;white-space:pre-wrap';e.onclick=()=>e.remove();(document.body||document.documentElement).appendChild(e)}e.textContent+=m+'\n'};
+ window.addEventListener('error',e=>sh('ERR '+(e.message||e.type)+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));window.addEventListener('unhandledrejection',e=>sh('PROMISE '+((e.reason&&e.reason.message)||e.reason)))}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
@@ -32,7 +34,7 @@ const BUF={};let vib=store.get('cx_vib',true);
 const SND_FILES=['move','capture','check','castle','promote','mate','win','lose','draw','start','wrong','correct','solved','achieve','tick'];
 function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}return AC}
 function loadSfx(){const c=ac();if(!c)return;SND_FILES.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(x=>BUF[n]=x).catch(()=>{}))}
-document.addEventListener('pointerdown',()=>ac(),{passive:true});
+let sfxLoaded=false;document.addEventListener('pointerdown',()=>{ac();if(!sfxLoaded){sfxLoaded=true;loadSfx()}},{passive:true});
 function play(n,fb,v=1){if(!snd)return;const c=ac();const b=BUF[n];if(!c||!b){fb&&fb();return}try{const s=c.createBufferSource(),g=c.createGain();g.gain.value=v;s.buffer=b;s.connect(g);g.connect(c.destination);s.start()}catch(e){}}
 function buzz(p){if(vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 const T={move:()=>{tone(320,.07,'triangle',.22);tone(180,.06,'sine',.12,.01)},capture:()=>{tone(260,.06,'square',.12);tone(140,.1,'triangle',.2,.04)},check:()=>{tone(660,.09,'triangle',.18);tone(880,.12,'sine',.12,.06)},
@@ -71,7 +73,7 @@ const THEMES={blue:['#dfe6fb','#7f97d9'],green:['#eeeed2','#769656'],brown:['#f0
 const TEXC={};function texBoard(k,cb){if(TEXC[k])return cb(TEXC[k]);const L=new Image(),D=new Image();let n=0;const go=()=>{if(++n<2)return;const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
   for(let r=0;r<8;r++)for(let f=0;f<8;f++){const im=(r+f)%2?D:L;const sx=((f*157+r*89)%3)*192,sy=((r*113+f*61)%3)*192;x.drawImage(im,sx,sy,128,128,f*128,r*128,128,128)}
   TEXC[k]=c.toDataURL('image/jpeg',.86);cb(TEXC[k])};L.onload=D.onload=go;L.onerror=D.onerror=()=>{};L.src='img/tex_'+k+'_l.webp';D.src='img/tex_'+k+'_d.webp'}
-let pieceSet=store.get('cx_pieces','3d');
+let pieceSet=store.get('cx_pieces','classic');
 function applyPieces(){let st=$('cxPieces');if(!st){st=document.createElement('style');st.id='cxPieces';document.head.appendChild(st)}if(pieceSet!='3d'){st.textContent='';return}
   const N={king:'K',queen:'Q',rook:'R',bishop:'B',knight:'N',pawn:'P'};let css='.cg-wrap piece{background-size:contain!important;background-position:center 70%!important;background-repeat:no-repeat!important}';
   for(const c of ['white','black'])for(const r in N)css+='.cg-wrap piece.'+r+'.'+c+'{background-image:url(img/p_'+c[0]+N[r]+'.webp)!important}';st.textContent=css}
@@ -122,7 +124,7 @@ function openProfile(){$('pfNick').value=nick;const sel=$('pfCC');sel.innerHTML=
   $('pfSave').onclick=()=>{nick=$('pfNick').value.trim().slice(0,16);myCC=sel.value;store.set('ch_nick',nick);store.set('ch_cc',myCC);
     lang=nl;store.set('ch_lang',lang);boardTheme=nb;store.set('cx_board',nb);snd=ns;store.set('cx_snd',ns);vib=nv;store.set('cx_vib',nv);pieceSet=np;store.set('cx_pieces',np);applyPieces();myAvId=na;store.set('cx_av',na);applyBoardTheme();applyLang();$('mProfile').hidden=true};
   $('mProfile').hidden=false}
-$('mProfile').onclick=e=>{if(e.target.id=='mProfile'){boardTheme=store.get('cx_board','wood');applyBoardTheme();pieceSet=store.get('cx_pieces','3d');applyPieces();$('mProfile').hidden=true}};
+$('mProfile').onclick=e=>{if(e.target.id=='mProfile'){boardTheme=store.get('cx_board','wood');applyBoardTheme();pieceSet=store.get('cx_pieces','classic');applyPieces();$('mProfile').hidden=true}};
 $('meBtn').onclick=openProfile;
 
 /* ---------- stats ---------- */
@@ -459,7 +461,7 @@ $('goAch').onclick=()=>{Ach.render();go('ach')};
 $('aboutLnk').onclick=e=>{e.preventDefault();info('♞','ChessHop '+VERSION,t('aboutText'),[{l:t('source'),f:()=>open('https://github.com/azizsodiqov-creator/chesshop','_blank')},{l:t('privacy'),f:()=>open('https://azizsodiqov-creator.github.io/chess-hop/privacy.html','_blank')},{l:t('ok'),pri:1}])};
 
 /* ---------- boot ---------- */
-window.__live=Live;loadSfx();applyPieces();Ach.check(true);applyBoardTheme();applyLang();setTimeout(()=>Live.init(),800);history.replaceState({s:'home'},'','#home');show('home');
+window.__live=Live;applyPieces();Ach.check(true);applyBoardTheme();applyLang();setTimeout(()=>Live.init(),800);history.replaceState({s:'home'},'','#home');show('home');
 if(!store.get('cx_hello',0)){store.set('cx_hello',1);setTimeout(()=>info('@m_welcome',t('welcomeT'),t('welcomeD')),600)}
 window.__cx={Ach,Game,Puz,Rush,Rev,eng,S,loadPuzzles,store};
 })();
