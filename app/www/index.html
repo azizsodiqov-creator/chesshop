@@ -148,6 +148,27 @@ cg-board square.selected{background-color:rgba(47,91,255,.5)}
 cg-board square.check{background:radial-gradient(ellipse at center,rgba(255,0,0,1) 0%,rgba(231,0,0,1) 25%,rgba(169,0,0,0) 89%,rgba(158,0,0,0) 100%)}
 .cg-wrap coords{font-weight:800}
 @media (min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+.av img.im{object-fit:cover}
+.card img.ic{width:52px;height:52px;object-fit:contain;margin:-4px 0 0 -4px;filter:drop-shadow(0 3px 4px #0005)}
+.card img.ic.big{width:78px;height:78px;margin:-6px 0}.card img.ic.dl{width:54px;height:54px;margin:0}
+.stat img.si{width:26px;height:26px;display:block;margin:0 auto 2px}
+.box .big img.stk{width:150px;height:150px;margin:-10px auto -4px}
+#iIcon img.im{width:120px;height:120px;margin:0 auto}
+.coach .ch img.cm{width:48px;height:48px;flex:none}.coach .ch img.cb{width:30px;height:30px;flex:none;margin-left:auto}
+.tmc{display:inline-flex;align-items:center;gap:4px;margin-right:10px;vertical-align:middle}.tmc img.im{width:20px;height:20px}.tmid{opacity:.8}
+.achbar{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;background:linear-gradient(135deg,#3b2a6e,#5a3fa8);border-radius:16px;padding:10px 14px;text-align:left}
+.achbar img.ai{width:48px;height:48px}.achbar b{display:block;font-size:15px}.achbar small{color:#d9ccff;font-size:12.5px}
+.achbar .prev{margin-left:auto;display:flex;gap:2px}.achbar .prev img{width:30px;height:30px}
+.achc{margin-left:auto;font-weight:800;color:var(--gold)}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding-bottom:10px}
+.ach{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ach img.im{width:72px;height:72px;filter:grayscale(1) brightness(.55);opacity:.55}.ach.ok img.im{filter:none;opacity:1}
+.ach b{font-size:13px}.ach small{color:var(--muted);font-size:11px;line-height:1.25}.ach.ok{background:var(--card2)}
+.achpop{position:fixed;left:50%;top:calc(var(--sat) + 14px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:#241a48;border:2px solid var(--gold);border-radius:18px;padding:8px 16px 8px 8px;box-shadow:0 8px 24px #0008;animation:apin .35s ease-out;transition:opacity .4s,transform .4s;max-width:92vw}
+.achpop.out{opacity:0;transform:translate(-50%,-20px)}.achpop img.im{width:56px;height:56px;flex:none}.achpop small{display:block;color:var(--gold);font-size:11.5px;font-weight:800;text-transform:uppercase}.achpop b{font-size:15px}
+@keyframes apin{from{transform:translate(-50%,-30px);opacity:0}}
+.avs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.avs button{aspect-ratio:1;border-radius:50%;background:var(--card2);overflow:hidden;border:2px solid transparent;padding:0;display:grid;place-items:center;font-size:20px}.avs button.sel{border-color:var(--gold)}.avs img.im{object-fit:cover}
 </style>
 </head>
 <body>
@@ -159,22 +180,28 @@ cg-board square.check{background:radial-gradient(ellipse at center,rgba(255,0,0,
   </div>
   <div class="live" id="live" hidden><i></i><span id="liveNow"></span><span class="sep">·</span><span id="liveDay"></span></div>
   <div class="grid">
-    <button class="card play wide" id="goBots"><span class="ic" style="font-size:40px">🤖</span><div><b data-t="playBots"></b><br><small data-t="playBotsD"></small></div></button>
-    <button class="card daily wide" id="goDaily"><div class="mini" id="dailyMini"></div><div><b data-t="daily"></b><br><small id="dailySub"></small></div></button>
-    <button class="card" id="goPuz"><span class="ic">🧩</span><b data-t="puzzles"></b><small data-t="puzzlesD"></small></button>
-    <button class="card" id="goRush"><span class="ic">⚡</span><b data-t="rush"></b><small data-t="rushD"></small></button>
-    <button class="card" id="goOnline"><span class="soon" data-t="soon"></span><span class="ic">🌍</span><b data-t="online"></b><small data-t="onlineD"></small></button>
-    <button class="card" id="goLearn"><span class="soon" data-t="soon"></span><span class="ic">🎓</span><b data-t="learn"></b><small data-t="learnD"></small></button>
-    <button class="card" id="goAnalysis"><span class="ic">🔍</span><b data-t="analysis"></b><small data-t="analysisD"></small></button>
-    <button class="card" id="goHop"><span class="ic">🦘</span><b data-t="arcade"></b><small data-t="arcadeD"></small></button>
+    <button class="card play wide" id="goBots"><img class="ic big" src="img/ic_bots.webp" alt=""><div><b data-t="playBots"></b><br><small data-t="playBotsD"></small></div></button>
+    <button class="card daily wide" id="goDaily"><div class="mini" id="dailyMini"></div><div style="flex:1"><b data-t="daily"></b><br><small id="dailySub"></small></div><img class="ic dl" src="img/ic_streak.webp" alt=""></button>
+    <button class="card" id="goPuz"><img class="ic" src="img/ic_puzzles.webp" alt=""><b data-t="puzzles"></b><small data-t="puzzlesD"></small></button>
+    <button class="card" id="goRush"><img class="ic" src="img/ic_rush.webp" alt=""><b data-t="rush"></b><small data-t="rushD"></small></button>
+    <button class="card" id="goOnline"><span class="soon" data-t="soon"></span><img class="ic" src="img/ic_online.webp" alt=""><b data-t="online"></b><small data-t="onlineD"></small></button>
+    <button class="card" id="goLearn"><span class="soon" data-t="soon"></span><img class="ic" src="img/ic_learn.webp" alt=""><b data-t="learn"></b><small data-t="learnD"></small></button>
+    <button class="card" id="goAnalysis"><img class="ic" src="img/ic_analysis.webp" alt=""><b data-t="analysis"></b><small data-t="analysisD"></small></button>
+    <button class="card" id="goHop"><img class="ic" src="img/ic_arcade.webp" alt=""><b data-t="arcade"></b><small data-t="arcadeD"></small></button>
   </div>
   <div class="sect" data-t="yourStats"></div>
   <div class="stats">
-    <div class="stat"><b id="stPR">1200</b><small data-t="puzRating"></small></div>
+    <div class="stat"><img class="si" src="img/ic_rating.webp" alt=""><b id="stPR">1200</b><small data-t="puzRating"></small></div>
     <div class="stat"><b id="stRush">0</b><small data-t="rushBest"></small></div>
     <div class="stat"><b id="stWins">0</b><small data-t="botWins"></small></div>
   </div>
+  <button class="achbar" id="goAch"><img class="ai" src="img/ach_first_win.webp" alt=""><div><b data-t="achs"></b><small id="achN"></small></div><span class="prev" id="achPrev"></span></button>
   <p class="muted" style="font-size:12px;text-align:center;margin:18px 0 4px"><a href="#" id="aboutLnk" data-t="about"></a></p>
+</div>
+
+<div class="screen" id="s-ach" hidden>
+  <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="achs"></h2><span class="achc" id="achCount"></span></div>
+  <div class="achs" id="achList"></div>
 </div>
 
 <div class="screen" id="s-bots" hidden>
@@ -243,19 +270,23 @@ cg-board square.check{background:radial-gradient(ellipse at center,rgba(255,0,0,
 <div class="modal" id="mProfile" hidden><div class="box">
   <h3 data-t="profile"></h3>
   <div class="field"><label data-t="nick"></label><input id="pfNick" maxlength="16" autocomplete="off"></div>
+  <div class="field"><label data-t="avatar"></label><div class="avs" id="pfAv"></div></div>
   <div class="field"><label data-t="country"></label><select id="pfCC"></select></div>
   <div class="field"><label data-t="language"></label><div class="seg" id="pfLang"></div></div>
   <div class="field"><label data-t="board"></label><div class="seg" id="pfBoard"></div></div>
+  <div class="field"><label data-t="pieceSet"></label><div class="seg" id="pfPieces"></div></div>
   <div class="field"><label data-t="sound"></label><div class="seg" id="pfSound"></div></div>
   <button class="btn pri" id="pfSave" data-t="save"></button>
 </div></div>
 <div class="modal" id="mInfo" hidden><div class="box"><div class="big" id="iIcon"></div><h3 id="iTitle"></h3><p id="iText" style="white-space:pre-line"></p><div class="row" id="iBtns"></div></div></div>
 <div class="toast" id="toast" hidden></div>
+<div class="achpop" id="achPop" hidden></div>
 
 <script src="flags.js"></script>
 <script src="chess/lib.js"></script>
 <script src="chess/engine.js"></script>
 <script src="chess/i18n.js"></script>
+<script src="chess/i18n2.js"></script>
 <script src="chess/app.js"></script>
 </body>
 </html>

@@ -21,3 +21,7 @@ local.properties
 *.zip
 app/android/app/src/main/assets/public/
 app/playgama/
+/art/raw/
+/art/raw2/
+/art/sheets/
+/art/test/
