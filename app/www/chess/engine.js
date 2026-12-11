@@ -11,7 +11,10 @@ class Engine{
     return this.ready}
   send(s){this.w&&this.w.postMessage(s)}
   _wait(prefix,start,onLine){return new Promise(res=>{this.lis=l=>{onLine&&onLine(l);if(l.startsWith(prefix)){this.lis=null;res(l)}};start&&start()})}
-  run(fn){const p=this.q.then(()=>this._boot()).then(fn);this.q=p.catch(()=>{});return p}
+  /* every request has a time limit; on failure or hang the worker is restarted so the next request works */
+  run(fn,ms=30000){const p=this.q.then(()=>this._boot()).then(()=>new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('engine timeout')),ms);Promise.resolve().then(fn).then(v=>{clearTimeout(to);res(v)},e=>{clearTimeout(to);rej(e)})}))
+    .catch(e=>{this.reset();throw e});this.q=p.catch(()=>{});return p}
+  reset(){try{this.w&&this.w.terminate()}catch(e){}this.w=null;this.ready=null;this.lis=null;this.curElo=null}
   newGame(){return this.run(()=>{this.send('ucinewgame');return this._wait('readyok',()=>this.send('isready'))})}
   /* opts: {depth, movetime, multipv, elo}. Returns {best, lines:[{move,cp,mate,pv,depth}]} with scores from the side to move */
   analyse(fen,opts={}){return this.run(async()=>{

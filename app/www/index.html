@@ -185,6 +185,16 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 .spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--card2);border-top-color:var(--gold);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .drawbar{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:8px 10px;margin:4px 0;font-weight:700;font-size:13.5px}.drawbar span{flex:1}.drawbar[hidden]{display:none}
 #eSub{white-space:pre-line}
+#mPromo{z-index:55}.box.promo{width:auto;padding:14px}.cg-wrap.pp{display:flex;gap:8px;width:auto!important;height:auto!important}.pp button{width:68px;height:68px;border-radius:14px;background:var(--card2);position:relative;padding:0}.pp button:active{transform:scale(.94)}.cg-wrap.pp piece{position:absolute;left:6px;top:6px;width:56px!important;height:56px!important;transform:none!important}
+.cg-wrap coords.files{left:0}.cg-wrap coords.files coord{text-align:right;padding-right:3px}
+#pThemes{white-space:normal;line-height:1.9}#iBtns{flex-wrap:wrap}#iBtns>.btn{flex:1 1 auto;min-width:96px;padding:0 12px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding-bottom:10px}
+.card.les{flex-direction:row;align-items:center;gap:12px;min-height:84px}.card.les b{font-size:15.5px}.card.les small{display:block;margin-top:3px;font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.les.ok{background:var(--card2)}.card.les .chk{position:absolute;top:8px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--ok);display:grid;place-items:center;font-weight:900;font-size:13px}
+.cg-wrap.lic{width:54px!important;height:54px!important;flex:none;background:var(--bg2);border-radius:14px}.cg-wrap.lic piece{left:5px;top:5px;width:44px!important;height:44px!important;transform:none!important}
+.dots{display:flex;gap:7px;justify-content:center;margin:10px 0 4px}.dots i{width:11px;height:11px;border-radius:50%;background:var(--card2)}.dots i.cur{background:var(--gold)}.dots i.ok{background:var(--ok)}
+#lIntroBox{margin-top:12px}
+.fcode{max-width:240px;text-align:center;font:800 24px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:4px;text-transform:uppercase}.fcode.big{font-size:38px;letter-spacing:6px;color:var(--gold);background:var(--card);border-radius:16px;padding:14px 18px;cursor:pointer}
 #rCoach{min-height:128px}#rLine{min-height:22px}
 </style>
 </head>
@@ -202,7 +212,7 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
     <button class="card" id="goPuz"><img class="ic" src="img/ic_puzzles.webp" alt=""><b data-t="puzzles"></b><small data-t="puzzlesD"></small></button>
     <button class="card" id="goRush"><img class="ic" src="img/ic_rush.webp" alt=""><b data-t="rush"></b><small data-t="rushD"></small></button>
     <button class="card" id="goOnline"><span class="soon new" data-t="newBadge"></span><img class="ic" src="img/ic_online.webp" alt=""><b data-t="online"></b><small data-t="onlineD"></small></button>
-    <button class="card" id="goLearn"><span class="soon" data-t="soon"></span><img class="ic" src="img/ic_learn.webp" alt=""><b data-t="learn"></b><small data-t="learnD"></small></button>
+    <button class="card" id="goLearn"><span class="soon new" data-t="newBadge"></span><img class="ic" src="img/ic_learn.webp" alt=""><b data-t="learn"></b><small data-t="learnD"></small></button>
     <button class="card" id="goAnalysis"><img class="ic" src="img/ic_analysis.webp" alt=""><b data-t="analysis"></b><small data-t="analysisD"></small></button>
     <button class="card" id="goHop"><img class="ic" src="img/ic_arcade.webp" alt=""><b data-t="arcade"></b><small data-t="arcadeD"></small></button>
   </div>
@@ -221,13 +231,33 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
   <div class="achs" id="achList"></div>
 </div>
 
+<div class="screen" id="s-learn" hidden>
+  <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="learn"></h2><span class="achc" id="lesCount"></span></div>
+  <div class="lessons" id="lesList"></div>
+</div>
+
+<div class="screen" id="s-les" hidden>
+  <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="lTitle"></h2><span class="achc" id="lStep"></span></div>
+  <div class="wide-col"><div class="fb info" id="lFb" style="margin:0 0 8px"></div></div>
+  <div class="boardWrap"><div class="cgw" id="lBoard"></div></div>
+  <div class="wide-col">
+    <div class="dots" id="lDots"></div>
+    <div class="acts">
+      <button class="btn" id="lHint"><span>💡</span><small data-t="hint"></small></button>
+      <button class="btn" id="lRe"><span>🔄</span><small data-t="lp_restart"></small></button>
+      <button class="btn pri" id="lNext" hidden><span>➡️</span><small data-t="lp_next"></small></button>
+    </div>
+    <div class="coach" id="lIntroBox"><p id="lIntro" style="margin:0"></p></div>
+  </div>
+</div>
+
 <div class="screen" id="s-online" hidden>
   <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="online"></h2></div>
   <div class="orat"><img class="im" src="img/ic_online.webp" alt=""><div><small data-t="onlineRating"></small><b id="oRat">1200</b><small id="oGames"></small></div></div>
   <div class="sect" data-t="timeCtl"></div>
   <div class="otcs" id="oTcs"></div>
   <div class="ostat" id="oStatus"></div>
-  <div class="sticky"><button class="btn pri" id="oFind" style="width:100%" data-t="findOpp"></button></div>
+  <div class="sticky"><button class="btn pri" id="oFind" style="width:100%" data-t="findOpp"></button><button class="btn" id="oFriend" style="width:100%;margin-top:8px"><span>👥</span><span data-t="friend"></span></button></div>
 </div>
 
 <div class="screen" id="s-og" hidden>
@@ -324,6 +354,7 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 </div></div>
 <div class="modal" id="mInfo" hidden><div class="box"><div class="big" id="iIcon"></div><h3 id="iTitle"></h3><p id="iText" style="white-space:pre-line"></p><div class="row" id="iBtns"></div></div></div>
 <div class="modal exitm" id="mExit" hidden><div class="box"><h3 data-t="exitT"></h3><div class="adslot" id="exitAd"><img class="im" src="img/m_sleep.webp" alt="" style="width:150px;height:150px"></div><div class="row"><button class="btn" id="exitNo" data-t="exitNo"></button><button class="btn pri" id="exitYes" data-t="exitYes"></button></div></div></div>
+<div class="modal" id="mPromo" hidden><div class="box promo"><div class="cg-wrap pp" id="ppList"></div></div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="achpop" id="achPop" hidden></div>
 
@@ -332,6 +363,7 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 <script src="chess/engine.js"></script>
 <script src="chess/i18n.js"></script>
 <script src="chess/i18n2.js"></script>
+<script src="chess/learn.js"></script>
 <script src="chess/app.js"></script>
 </body>
 </html>

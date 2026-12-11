@@ -75,3 +75,14 @@ on npm as `@playgama/bridge`, the font as `@fontsource/rubik`.
 - Release: `tools/build_release.sh` (TESTING=false, signed bundle → out/ChessHop-<ver>.aab). Upload key: /home/user/chess-hop/keys
   (keystore.properties in android/, not to be committed). Privacy: azizsodiqov-creator.github.io/chess-hop/privacy.html; app-ads.txt at site root.
 - Store assets for 1.2: `store/v12/`. Play Console answers: out/PlayConsole_ChessHop_javoblar.md.
+
+## ChessHop: Play & Learn hub (1.6, Dec 2026)
+- `www/index.html` is now the chess hub (the arcade moved to `www/hop.html`). Logic: `www/chess/app.js`
+  (modules Game, Puz, Rush, Rev, Online, Learn, Ach, Ads, Exit). Texts: `chess/i18n.js` + `chess/i18n2.js`
+  (en ru es pt hi uz). Lessons data + their texts: `chess/learn.js` (12 lessons, steps `[fen, goal, solution]`).
+- Engine: `chess/engine.js` (one Stockfish worker, queued; each request times out after 30 s and the worker restarts).
+  Bots fall back to `fallbackMove()` if the engine fails, so a bot never freezes.
+- Promotion picker `askPromo()` is used by bot games, analysis, online and lessons (puzzles auto-pick the expected piece).
+- Online (Firebase RTDB): `users/`, `queue/{tc}/{uid}`, `games/{gid}` (fr:1 = friendly, unrated), `friends/{code}` rooms.
+  Rules: `firebase/database.rules.json` — must be pasted into the Firebase console after changes.
+  Local test: `firebase emulators:start --only database,auth --project chess-hop` + `index.html?emu=127.0.0.1`.
