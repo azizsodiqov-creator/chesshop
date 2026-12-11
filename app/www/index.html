@@ -170,6 +170,12 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 @keyframes apin{from{transform:translate(-50%,-30px);opacity:0}}
 .avs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.avs button{aspect-ratio:1;border-radius:50%;background:var(--card2);overflow:hidden;border:2px solid transparent;padding:0;display:grid;place-items:center;font-size:20px}.avs button.sel{border-color:var(--gold)}.avs img.im{object-fit:cover}
 #pfSave{position:sticky;bottom:-20px;flex:none;box-shadow:0 4px 0 #1d3bc4,0 -14px 14px var(--bg2)}
+.tcs{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}.tcs::-webkit-scrollbar{display:none}
+.tcs button{flex:none;padding:8px 11px;border-radius:12px;background:var(--card);font-weight:700;font-size:13px;border:2px solid transparent;white-space:nowrap}.tcs button.sel{border-color:var(--gold);background:var(--card2)}
+.clk{font:800 20px/1 ui-monospace,Menlo,Consolas,monospace;background:var(--card);color:var(--muted);padding:7px 10px;border-radius:10px;min-width:68px;text-align:center;font-variant-numeric:tabular-nums}
+.clk.on{background:#eef2ff;color:#0e1424}.clk.on.low{background:var(--bad);color:#fff}.clk[hidden]{display:none}
+.exitm{padding:16px!important}.exitm .box{max-width:340px;gap:0;padding:0 16px}.exitm h3{margin:0;height:64px;display:grid;place-items:center}
+.exitm .adslot{height:290px;display:grid;place-items:center;margin:0 -4px;border-radius:12px;background:var(--bg)}.exitm .row{height:64px;align-items:center;gap:10px;display:flex}.exitm .row .btn{flex:1}
 </style>
 </head>
 <body>
@@ -209,6 +215,7 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
   <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="chooseBot"></h2></div>
   <div class="bots" id="botList"></div>
   <div class="sticky">
+    <div class="tcs" id="tcSel"></div>
     <div class="colors" id="colorSel"><button data-c="w" data-t="white"></button><button data-c="r" class="sel" data-t="random"></button><button data-c="b" data-t="black"></button></div>
     <button class="btn pri" id="startBot" style="width:100%"></button>
   </div>
@@ -217,11 +224,11 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 <div class="screen" id="s-game" hidden>
   <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gTitle"></h2><button class="ib" id="gFlip" aria-label="flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></div>
   <div class="wide-col">
-    <div class="pbar"><span class="av" id="oppAv"></span><div class="nm"><b id="oppName"></b><span class="think" id="oppThink" hidden><i></i><i></i><i></i></span><small id="oppMat"></small></div></div>
+    <div class="pbar"><span class="av" id="oppAv"></span><div class="nm"><b id="oppName"></b><span class="think" id="oppThink" hidden><i></i><i></i><i></i></span><small id="oppMat"></small></div><span class="clk" id="oppClk" hidden></span></div>
   </div>
   <div class="boardWrap"><div class="cgw" id="gBoard"></div></div>
   <div class="wide-col">
-    <div class="pbar"><span class="av" id="myAv"></span><div class="nm"><b id="myName"></b><small id="myMat"></small></div></div>
+    <div class="pbar"><span class="av" id="myAv"></span><div class="nm"><b id="myName"></b><small id="myMat"></small></div><span class="clk" id="myClk" hidden></span></div>
     <div class="say" id="gSay"></div>
     <div class="moves" id="gMoves"></div>
     <div class="acts">
@@ -281,6 +288,7 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
   <button class="btn pri" id="pfSave" data-t="save"></button>
 </div></div>
 <div class="modal" id="mInfo" hidden><div class="box"><div class="big" id="iIcon"></div><h3 id="iTitle"></h3><p id="iText" style="white-space:pre-line"></p><div class="row" id="iBtns"></div></div></div>
+<div class="modal exitm" id="mExit" hidden><div class="box"><h3 data-t="exitT"></h3><div class="adslot" id="exitAd"><img class="im" src="img/m_sleep.webp" alt="" style="width:150px;height:150px"></div><div class="row"><button class="btn" id="exitNo" data-t="exitNo"></button><button class="btn pri" id="exitYes" data-t="exitYes"></button></div></div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="achpop" id="achPop" hidden></div>
 

@@ -10,3 +10,6 @@ project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor
 
 include ':capacitor-community-admob'
 project(':capacitor-community-admob').projectDir = new File('../node_modules/@capacitor-community/admob/android')
+
+include ':capacitor-app'
+project(':capacitor-app').projectDir = new File('../node_modules/@capacitor/app/android')
