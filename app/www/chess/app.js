@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const {Chess,Chessground}=window.CHL;
 const Engine=window.CHEngine;
 const eng=new Engine();
-const VERSION='1.3.0';
+const VERSION='1.3.1';
 
 /* ---------- storage ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -244,55 +244,136 @@ const Rush={on:false,left:180,score:0,miss_:0,iv:null,
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Rush.pause();else if(cur=='puz'&&Rush.on)Rush.resume()});
 
 /* ---------- review & analysis ---------- */
-const CLS={best:['★','c-best'],exc:['!','c-exc'],good:['✓','c-good'],inac:['?!','c-inac'],mist:['?','c-mist'],blun:['??','c-blun']};
-const Rev={cg:null,fens:[],moves:[],evals:[],best:[],cls:[],idx:0,mode:'review',me:'w',token:0,
+const CLS={bril:['!!','c-bril'],great:['!','c-great'],best:['★','c-best'],exc:['👍','c-exc'],good:['✓','c-good'],inac:['?!','c-inac'],mist:['?','c-mist'],miss:['✕','c-miss'],blun:['??','c-blun']};
+const CLS_ORDER=['bril','great','best','exc','good','inac','mist','miss','blun'];
+const winOf=(v,s)=>Engine.winPct(v*s);
+function matBal(fen,col){let s=0;for(const row of new Chess(fen).board())for(const p of row)if(p)s+=(p.color==col?1:-1)*VAL[p.type];return s}
+function followPv(fen,pv,n){const c=new Chess(fen);for(const u of (pv||[]).slice(0,n))if(!uciMove(c,u))break;return c.fen()}
+function sanOf(fen,uci){if(!uci)return'';const m=uciMove(new Chess(fen),uci);return m?m.san:uci}
+function pvSan(fen,pv,n){const c=new Chess(fen);const out=[];for(const u of (pv||[]).slice(0,n)){const m=uciMove(c,u);if(!m)break;out.push(m.san)}return out.join(' ')}
+function mateN(v){return Math.max(1,Math.ceil((10000-Math.abs(v))/10))}
+function phaseOf(fen,j){let np=0;for(const row of new Chess(fen).board())for(const p of row)if(p&&p.type!='p'&&p.type!='k')np+=VAL[p.type];return np<=26?'end':j<20?'open':'mid'}
+const RATE_PTS=[[0,200],[40,400],[50,600],[60,900],[70,1200],[80,1600],[88,2000],[93,2400],[97,2800],[100,3100]];
+function accRating(a){for(let i=1;i<RATE_PTS.length;i++){const [x1,y1]=RATE_PTS[i-1],[x2,y2]=RATE_PTS[i];if(a<=x2)return Math.round((y1+(a-x1)/(x2-x1)*(y2-y1))/50)*50}return 3100}
+const moveAcc=loss=>Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*loss)-3.1669));
+
+const Rev={cg:null,fens:[],moves:[],evals:[],best:[],pvs:[],v2:[],cls:[],idx:0,mode:'review',me:'w',token:0,sup:false,done:false,gid:0,
  init(){if(!this.cg)this.cg=Chessground($('rBoard'),{animation:{duration:200},highlight:{lastMove:true,check:true},movable:{free:false,showDests:true},premovable:{enabled:false},drawable:{enabled:true}})},
- review(verbose,me,title){this.init();this.mode='review';this.me=me;$('rTitle').textContent=t('review');const ch=new Chess();this.fens=[ch.fen()];this.moves=[];
+ review(verbose,me,title,sup){this.init();this.mode='review';this.me=me;this.sup=!!sup;this.done=false;this.gid++;$('rTitle').textContent=t(this.sup?'superTitle':'review');const ch=new Chess();this.fens=[ch.fen()];this.moves=[];
   for(const m of verbose){ch.move(m.san);this.fens.push(ch.fen());this.moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),from:m.from,to:m.to})}
-  this.evals=[];this.best=[];this.cls=[];this.idx=this.moves.length;this.cg.set({orientation:me=='w'?'white':'black'});$('rSum').hidden=true;this.render();this.analyseAll()},
- free(fen){this.init();this.mode='free';$('rTitle').textContent=t('analysis');const ch=new Chess(fen||undefined);this.fens=[ch.fen()];this.moves=[];this.evals=[];this.best=[];this.cls=[];this.idx=0;$('rSum').hidden=true;$('rProg').hidden=true;this.render();this.live()},
+  this.evals=[];this.best=[];this.pvs=[];this.v2=[];this.cls=[];this.idx=this.sup?0:this.moves.length;this.cg.set({orientation:me=='w'?'white':'black'});$('rSum').hidden=true;this.ui();this.render();this.analyseAll()},
+ free(fen){this.init();this.mode='free';this.sup=false;$('rTitle').textContent=t('analysis');const ch=new Chess(fen||undefined);this.fens=[ch.fen()];this.moves=[];this.evals=[];this.best=[];this.pvs=[];this.v2=[];this.cls=[];this.idx=0;$('rSum').hidden=true;$('rProg').hidden=true;this.ui();this.render();this.live()},
  leave(){this.token++},
+ ui(){const rv=this.mode=='review';$('rSuper').hidden=!rv||this.sup||!this.moves.length;$('rCoach').hidden=!(rv&&this.sup);$('rLine').hidden=rv&&this.sup;$('rTitle').textContent=rv?t(this.sup?'superTitle':'review'):t('analysis')},
  async analyseAll(){const tok=++this.token;$('rProg').hidden=false;const n=this.fens.length;
-  for(let i=0;i<n;i++){if(tok!=this.token)return;const e=await this.evalFen(this.fens[i],11);if(tok!=this.token)return;this.evals[i]=e.v;this.best[i]=e.best;
-   $('rProg').firstElementChild.style.width=Math.round((i+1)/n*100)+'%';if(i==this.idx)this.render()}
-  $('rProg').hidden=true;this.classify();this.render();this.summary()},
- async evalFen(fen,depth){const ch=new Chess(fen);const sgn=ch.turn()=='w'?1:-1;
+  for(let i=0;i<n;i++){if(tok!=this.token)return;if(this.evals[i]!=null)continue;const e=await this.evalFen(this.fens[i],11,2);if(tok!=this.token)return;
+   this.evals[i]=e.v;this.best[i]=e.best;this.pvs[i]=e.pv;this.v2[i]=e.v2;
+   $('rProg').firstElementChild.style.width=Math.round((i+1)/n*100)+'%';if(i==this.idx||i==this.idx-1)this.render()}
+  $('rProg').hidden=true;this.done=true;this.classify();this.render();this.summary()},
+ async evalFen(fen,depth,mp){const ch=new Chess(fen);const sgn=ch.turn()=='w'?1:-1;
   if(ch.isCheckmate())return{v:-10000*sgn,best:null};if(ch.isDraw()||ch.isStalemate())return{v:0,best:null};
-  const r=await eng.analyse(fen,{depth});return{v:Engine.val(r.lines[0])*sgn,best:r.best,pv:r.lines[0]&&r.lines[0].pv}},
- classify(){this.cls=this.moves.map((m,i)=>{const white=i%2==0?new Chess(this.fens[i]).turn()=='w':new Chess(this.fens[i]).turn()=='w';const s=white?1:-1;
-  const a=Engine.winPct(this.evals[i]*s),b=Engine.winPct(this.evals[i+1]*s);const loss=Math.max(0,a-b);
-  const c=m.uci==this.best[i]?'best':loss<2?'exc':loss<5?'good':loss<10?'inac':loss<20?'mist':'blun';return{c,loss,white}})},
- summary(){const acc={w:[],b:[]},cnt={w:{},b:{}};this.cls.forEach(x=>{const k=x.white?'w':'b';acc[k].push(Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*x.loss)-3.1669)));cnt[k][x.c]=(cnt[k][x.c]||0)+1});
-  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):'—';
-  let h='<span></span><span class="h">'+t('white')+'</span><span class="h">'+t('black')+'</span><b>'+t('accuracy')+'</b><b style="text-align:center">'+avg(acc.w)+'</b><b style="text-align:center">'+avg(acc.b)+'</b>';
-  for(const k of ['best','exc','good','inac','mist','blun'])h+='<span><i class="cls '+CLS[k][1]+'">'+CLS[k][0]+'</i> '+t('cl_'+k)+'</span><span>'+(cnt.w[k]||0)+'</span><span>'+(cnt.b[k]||0)+'</span>';
-  $('rSum').innerHTML=h;$('rSum').hidden=false},
+  const r=await eng.analyse(fen,{depth,multipv:mp||1});return{v:Engine.val(r.lines[0])*sgn,best:r.best,pv:r.lines[0]&&r.lines[0].pv,v2:r.lines[1]?Engine.val(r.lines[1])*sgn:null}},
+ classify(){this.cls=this.moves.map((m,j)=>{const col=new Chess(this.fens[j]).turn();const s=col=='w'?1:-1;
+  const a=winOf(this.evals[j],s),b=winOf(this.evals[j+1],s);const loss=Math.max(0,a-b);
+  const isBest=m.uci==this.best[j];let c=isBest?'best':loss<2?'exc':loss<5?'good':loss<10?'inac':loss<20?'mist':'blun';
+  let sc=c,sac=0;
+  if(c=='best'||c=='exc'){const pt=new Chess(this.fens[j]).get(m.from);
+   if(pt&&pt.type!='p'&&pt.type!='k'&&this.pvs[j+1]){sac=matBal(this.fens[j],col)-matBal(followPv(this.fens[j+1],this.pvs[j+1],4),col);if(sac>=2&&b>=50&&a<92)sc='bril'}
+   if(sc!='bril'&&isBest&&!uciMove(new Chess(this.fens[j]),m.uci).captured&&this.v2[j]!=null&&a-winOf(this.v2[j],s)>=18&&a<97&&b>=35)sc='great'}
+  const vA=this.evals[j+1]*s,vB=this.evals[j]*s;
+  if(vA<=-9000&&vB>-9000&&a>=10){c='blun'}else if(vB>=9000&&vA<9000&&!new Chess(this.fens[j+1]).isCheckmate()){if(c!='blun')c='mist'}
+  sc=c=='best'||c=='exc'?sc:c;
+  if((c=='mist'||c=='blun')&&a>=75&&b>=35)sc='miss';
+  return{c,sc,loss,white:col=='w',col,a,b,sac,ph:phaseOf(this.fens[j],j)}})},
+ shown(j){const x=this.cls[j];return x?(this.sup?x.sc:x.c):null},
+ explain(j){const x=this.cls[j];if(!x)return null;const m=this.moves[j],k=x.sc,f0=this.fens[j],f1=this.fens[j+1],col=x.col,s=x.white?1:-1;
+  const vA=this.evals[j+1]*s,vB=this.evals[j]*s,bestSan=sanOf(f0,this.best[j]);const out=[];let line='';
+  const pcName=p=>t('pc_'+p);
+  if(new Chess(f1).isCheckmate())return{k,text:t('x_mate'),line:''};
+  if(k=='bril'){const pt=new Chess(f0).get(m.from);out.push(t('x_bril',pcName(pt.type)))}
+  else if(k=='great')out.push(t('x_great'));
+  else if(k=='best'||k=='exc'||k=='good'){const mv=uciMove(new Chess(f0),m.uci);
+   if(mv&&mv.captured)out.push(t('x_cap',pcName(mv.captured)));
+   out.push(k=='best'?t('x_best'):k=='exc'?t('x_exc'):t('x_good',bestSan))}
+  else{ // inaccuracy, mistake, miss, blunder
+   if(vA<=-9000)out.push(t('x_mateAllowed',mateN(vA)));
+   else if(vB>=9000)out.push(t('x_mateMissed',mateN(vB),bestSan));
+   else{const r=this.best[j+1];const rm=r&&uciMove(new Chess(f1),r);
+    const drop=matBal(f0,col)-matBal(followPv(f1,this.pvs[j+1],4),col);
+    if(rm&&rm.captured&&drop>=2)out.push(t('x_hangs',pcName(rm.captured),rm.to,rm.san));
+    else{const bm=this.best[j]&&uciMove(new Chess(f0),this.best[j]);const gain=matBal(followPv(f0,this.pvs[j],3),col)-matBal(f0,col);
+     if(bm&&bm.captured&&gain>=2)out.push(t('x_missCap',bm.san,pcName(bm.captured),bm.to));
+     else if(k=='miss')out.push(t('x_lostWin'));
+     else out.push(t(k=='inac'?'x_inac':'x_bad'))}}
+   if(bestSan)out.push(t('x_better',bestSan));
+   line=pvSan(f0,this.pvs[j],6)}
+  out.push(t('x_chances',Math.round(x.a),Math.round(x.b)));
+  return{k,text:out.map(x=>['p','n','b','r','q','k'].some(q=>x.startsWith(pcName(q)))?x.charAt(0).toLocaleUpperCase(lang)+x.slice(1):x).join(' '),line}},
+ summary(){const acc={w:[],b:[]},cnt={w:{},b:{}},ph={w:{open:[],mid:[],end:[]},b:{open:[],mid:[],end:[]}};
+  this.cls.forEach(x=>{const k=x.white?'w':'b';const a=moveAcc(x.loss);acc[k].push(a);ph[k][x.ph].push(a);const c=this.sup?x.sc:x.c;cnt[k][c]=(cnt[k][c]||0)+1});
+  const avgN=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;const avg=a=>{const v=avgN(a);return v==null?'—':Math.round(v)};
+  let h='<span></span><span class="h">'+t('white')+'</span><span class="h">'+t('black')+'</span><b class="l">'+t('accuracy')+'</b><b>'+avg(acc.w)+'</b><b>'+avg(acc.b)+'</b>';
+  if(this.sup){const r=a=>{const v=avgN(a);return v==null?'—':'≈'+accRating(v)};h+='<span class="l">'+t('gameRating')+'</span><span>'+r(acc.w)+'</span><span>'+r(acc.b)+'</span>';
+   const em=a=>{const v=avgN(a);return v==null?'—':(v>=85?'👍 ':v>=65?'👌 ':'👎 ')+Math.round(v)};
+   for(const p of ['open','mid','end'])h+='<span class="l">'+t('ph_'+p)+'</span><span>'+em(ph.w[p])+'</span><span>'+em(ph.b[p])+'</span>'}
+  for(const k of (this.sup?CLS_ORDER:['best','exc','good','inac','mist','blun']))h+='<span class="l"><i class="cls '+CLS[k][1]+'">'+CLS[k][0]+'</i> '+t('cl_'+k)+'</span><span>'+(cnt.w[k]||0)+'</span><span>'+(cnt.b[k]||0)+'</span>';
+  $('rSum').innerHTML=h;
+  if(this.sup){const key=this.cls.map((x,j)=>({x,j})).filter(o=>o.x.loss>=10||o.x.sc=='bril'||o.x.sc=='great').sort((p,q)=>q.x.loss-p.x.loss).slice(0,5).sort((p,q)=>p.j-q.j);
+   const d=document.createElement('div');d.className='keys';const ttl=document.createElement('b');ttl.textContent=t('keyMoments');d.appendChild(ttl);
+   if(!key.length){const e=document.createElement('small');e.textContent=t('noKey');d.appendChild(e)}
+   key.forEach(o=>{const b=document.createElement('button');const c=o.x.sc;b.innerHTML='<i class="cls '+CLS[c][1]+'">'+CLS[c][0]+'</i> <span></span>';
+    b.lastChild.textContent=(Math.floor(o.j/2)+1)+(o.j%2?'... ':'. ')+this.moves[o.j].san+' — '+t('cl_'+c);b.onclick=()=>{this.goTo(o.j+1);scrollTo({top:0,behavior:'smooth'})};d.appendChild(b)});
+   $('rSum').appendChild(d)}
+  $('rSum').hidden=false},
+ coach(){const i=this.idx;const C=$('rCoach');
+  if(!this.done){C.innerHTML='<div class="ch"><b></b></div><p></p>';C.querySelector('b').textContent=t('superWait');C.querySelector('p').textContent=t('superWaitD');return}
+  if(i==0){const acc=this.cls.filter(x=>x.col==this.me).map(x=>moveAcc(x.loss));const a=acc.length?Math.round(acc.reduce((p,q)=>p+q,0)/acc.length):0;
+   let worst=null;this.cls.forEach((x,j)=>{if(x.col==this.me&&(!worst||x.loss>worst.x.loss))worst={x,j}});
+   C.innerHTML='<div class="ch"><span class="cav">🎓</span><b></b></div><p></p>';C.querySelector('b').textContent=t(a>=85?'sum_great':a>=65?'sum_ok':'sum_bad',a);
+   C.querySelector('p').textContent=(worst&&worst.x.loss>=10?t('sum_turn',Math.floor(worst.j/2)+1,this.moves[worst.j].san)+' ':'')+t('x_start');return}
+  const e=this.explain(i-1);if(!e)return;const j=i-1;
+  C.innerHTML='<div class="ch"><i class="cls big '+CLS[e.k][1]+'">'+CLS[e.k][0]+'</i><b></b></div><p></p>'+(e.line?'<small></small>':'');
+  C.querySelector('b').textContent=(Math.floor(j/2)+1)+(j%2?'... ':'. ')+this.moves[j].san+' — '+t('cl_'+e.k);C.querySelector('p').textContent=e.text;if(e.line)C.querySelector('small').textContent=t('x_line',e.line)},
+ async unlock(){
+  const ok=await new Promise(r=>info('⭐',t('superTitle'),t('superText'),[{l:t('cancel'),f:()=>r(false)},{l:t('watch2'),pri:1,f:()=>r(true)}]));if(!ok)return;
+  const gid=this.gid;
+  if(!await Ads.reward()){toast(t('adFail'));return}
+  if(AdMob){const go2=await new Promise(r=>info('✅',t('adOneDone'),t('adOneDoneD'),[{l:t('cancel'),f:()=>r(false)},{l:t('watchSecond'),pri:1,f:()=>r(true)}]));if(!go2)return;
+   if(!await Ads.reward()){toast(t('adFail'));return}}
+  if(gid!=this.gid||this.mode!='review')return;
+  this.sup=true;this.idx=0;toast(t('unlocked'));this.ui();if(this.done){this.classify();this.summary()}this.render()},
+
  async live(){const tok=++this.token;const i=this.idx;const fen=this.fens[i];$('rLine').textContent='…';
   const ch=new Chess(fen);const sgn=ch.turn()=='w'?1:-1;let e;
   if(ch.isCheckmate())e={v:-10000*sgn};else if(ch.isDraw()||ch.isStalemate())e={v:0};else{const r=await eng.analyse(fen,{movetime:700,multipv:1});if(tok!=this.token)return;const l=r.lines[0];e={v:Engine.val(l)*sgn,best:r.best,pv:l&&l.pv}}
   if(tok!=this.token)return;this.evals[i]=e.v;this.best[i]=e.best;this.render();
-  if(e.pv){const c=new Chess(fen);const san=[];for(const u of e.pv.slice(0,8)){const m=uciMove(c,u);if(!m)break;san.push(m.san)}$('rLine').textContent=this.evalTxt(e.v)+'  '+san.join(' ')}},
- evalTxt(v){if(v==null)return'';if(Math.abs(v)>=9000){const n=Math.ceil((10000-Math.abs(v))/10);return(v>0?'+M':'-M')+Math.max(1,n)}return(v>0?'+':'')+(v/100).toFixed(1)},
+  if(e.pv){$('rLine').textContent=this.evalTxt(e.v)+'  '+pvSan(fen,e.pv,8)}},
+ evalTxt(v){if(v==null)return'';if(Math.abs(v)>=9000){const n=mateN(v);return(v>0?'+M':'-M')+n}return(v>0?'+':'')+(v/100).toFixed(1)},
  render(){const i=this.idx;const fen=this.fens[i];const ch=new Chess(fen);const c=turnColor(ch);
   const last=i>0?[this.moves[i-1].from,this.moves[i-1].to]:undefined;
   this.cg.set({fen,turnColor:c,lastMove:last,check:ch.inCheck()?c:false,movable:{color:c,dests:dests(ch),events:{after:(a,b)=>this.user(a,b)}}});
   const v=this.evals[i];const h=v==null?50:Engine.winPct(v);$('rEval').style.height=h+'%';$('rEvalBar').classList.toggle('flip',this.cg.state.orientation=='black');
-  const sh=[];if(this.best[i])sh.push({orig:this.best[i].slice(0,2),dest:this.best[i].slice(2,4),brush:'blue'});this.cg.setAutoShapes(sh);
-  if(this.mode=='review'&&i>0&&this.cls[i-1]){const k=this.cls[i-1].c;const bm=this.best[i-1];let alt='';if(bm&&k!='best'&&k!='exc'){const m=uciMove(new Chess(this.fens[i-1]),bm);if(m)alt=' · '+t('bestWas',m.san)}
+  const sh=[];const showBest=this.mode=='free'||!this.sup||i==0||!this.cls[i-1]||!['best','bril','great'].includes(this.cls[i-1].sc);
+  if(this.mode=='review'&&this.sup&&i>0&&this.best[i-1]&&this.cls[i-1]&&['inac','mist','miss','blun'].includes(this.cls[i-1].sc))sh.push({orig:this.best[i-1].slice(0,2),dest:this.best[i-1].slice(2,4),brush:'green'});
+  else if(this.best[i]&&showBest)sh.push({orig:this.best[i].slice(0,2),dest:this.best[i].slice(2,4),brush:'blue'});
+  this.cg.setAutoShapes(sh);
+  if(this.mode=='review'&&this.sup)this.coach();
+  else if(this.mode=='review'&&i>0&&this.cls[i-1]){const k=this.cls[i-1].c;const bm=this.best[i-1];let alt='';if(bm&&k!='best'&&k!='exc'){const m=uciMove(new Chess(this.fens[i-1]),bm);if(m)alt=' · '+t('bestWas',m.san)}
    $('rLine').textContent=this.moves[i-1].san+' — '+t('cl_'+k)+alt+'  ('+this.evalTxt(v)+')'}else if(this.mode=='review')$('rLine').textContent=v!=null?this.evalTxt(v):'';
-  const M=$('rMoves');M.innerHTML='';this.moves.forEach((m,j)=>{const e=document.createElement('span');e.className='mv'+(j==i-1?' cur':'');const cl=this.cls[j];
-   e.innerHTML=(j%2==0?'<span class="n">'+(j/2+1)+'.</span>':'')+'<span></span>'+(cl?'<i class="cls '+CLS[cl.c][1]+'">'+CLS[cl.c][0]+'</i>':'');e.children[j%2==0?1:0].textContent=m.san;e.onclick=()=>this.goTo(j+1);M.appendChild(e)});
+  const M=$('rMoves');M.innerHTML='';this.moves.forEach((m,j)=>{const e=document.createElement('span');e.className='mv'+(j==i-1?' cur':'');const k=this.shown(j);
+   e.innerHTML=(j%2==0?'<span class="n">'+(j/2+1)+'.</span>':'')+'<span></span>'+(k?'<i class="cls '+CLS[k][1]+'">'+CLS[k][0]+'</i>':'');e.children[j%2==0?1:0].textContent=m.san;e.onclick=()=>this.goTo(j+1);M.appendChild(e)});
   const ce=M.querySelector('.cur');if(ce)ce.scrollIntoView({inline:'center',block:'nearest'});
   $('rPrev').disabled=i==0;$('rStart').disabled=i==0;$('rNext').disabled=i>=this.fens.length-1;$('rEnd').disabled=i>=this.fens.length-1},
  goTo(i){this.idx=Math.max(0,Math.min(this.fens.length-1,i));this.render();if(this.mode=='free'&&this.evals[this.idx]==null)this.live()},
  user(from,to){const ch=new Chess(this.fens[this.idx]);const p=ch.get(from);const promo=p&&p.type=='p'&&(to[1]=='8'||to[1]=='1')?'q':undefined;let m;try{m=ch.move({from,to,promotion:promo})}catch(e){this.render();return}
   moveSound(m);
-  if(this.mode=='review'){this.token++;$('rProg').hidden=true;$('rSum').hidden=true;this.mode='free';$('rTitle').textContent=t('analysis');this.cls=[]}
-  this.fens=this.fens.slice(0,this.idx+1);this.moves=this.moves.slice(0,this.idx);this.evals=this.evals.slice(0,this.idx+1);this.best=this.best.slice(0,this.idx+1);
+  if(this.mode=='review'){this.token++;$('rProg').hidden=true;$('rSum').hidden=true;this.mode='free';this.sup=false;this.cls=[];this.ui()}
+  this.fens=this.fens.slice(0,this.idx+1);this.moves=this.moves.slice(0,this.idx);this.evals=this.evals.slice(0,this.idx+1);this.best=this.best.slice(0,this.idx+1);this.pvs=this.pvs.slice(0,this.idx+1);this.v2=this.v2.slice(0,this.idx+1);
   this.fens.push(ch.fen());this.moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),from:m.from,to:m.to});this.idx++;this.render();this.live()},
  more(){info('⋯',t('analysis'),'',[{l:t('copyFen'),f:()=>{const f=this.fens[this.idx];try{navigator.clipboard.writeText(f);toast(t('copied'))}catch(e){prompt('FEN',f)}}},
   {l:t('loadFen'),f:()=>{const f=prompt('FEN','');if(!f)return;try{new Chess(f.trim());this.free(f.trim())}catch(e){toast(t('badFen'))}}},{l:t('reset'),pri:1,f:()=>this.free()}])}};
 $('rStart').onclick=()=>Rev.goTo(0);$('rPrev').onclick=()=>Rev.goTo(Rev.idx-1);$('rNext').onclick=()=>Rev.goTo(Rev.idx+1);$('rEnd').onclick=()=>Rev.goTo(Rev.fens.length-1);$('rMore').onclick=()=>Rev.more();
+$('rSuper').onclick=()=>Rev.unlock();$('eSuper').onclick=async()=>{$('mEnd').hidden=true;Rev.review(Game.ch.history({verbose:true}),Game.color,'');go('rev');Rev.unlock()};
 $('rFlip').onclick=()=>{Rev.cg&&Rev.cg.toggleOrientation();Rev.render()};
 
 

@@ -111,6 +111,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .c-best{background:#35c26b}.c-exc{background:#3bb0d6}.c-good{background:#6f80ad}.c-inac{background:#f0c419;color:#222}.c-mist{background:#ff8c3b}.c-blun{background:#ff4d4f}
 .nav{display:flex;gap:8px;margin-top:6px}
 .nav .btn{flex:1}
+.c-bril{background:#1bc3b0}.c-great{background:#5b8bd9}.c-miss{background:#ff5f8a}.cls.big{min-width:26px;height:26px;border-radius:13px;font-size:12.5px}
+.sum .l{text-align:left}.sum b{text-align:center}.sum b.l{text-align:left}
+.btn.super{width:100%;margin-top:8px;background:linear-gradient(90deg,#ffb020,#ff6a3d);color:#1a1205;box-shadow:0 4px 0 #b8481f}.btn.super small{font-weight:800;opacity:.8}
+#mEnd .btn.super{margin:0 0 10px}
+.coach{margin-top:8px;background:var(--card);border-radius:14px;padding:12px 14px;border-left:4px solid #ffb020}.coach[hidden]{display:none}
+.coach .ch{display:flex;align-items:center;gap:8px}.coach .ch b{font-size:15px}.coach .cav{font-size:22px}
+.coach p{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--text)}.coach small{display:block;margin-top:6px;color:var(--muted);font-size:12.5px}
+.keys{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-top:8px;border-top:1px solid var(--line);padding-top:10px}.keys>b{text-align:left!important;font-size:14px}
+.keys button{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:10px;padding:8px 10px;text-align:left;font-size:13.5px}.keys small{color:var(--muted)}
 .line{margin-top:6px;font-size:13px;color:var(--muted);min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prog{height:6px;border-radius:3px;background:var(--card);overflow:hidden;margin-top:8px}
 .prog[hidden]{display:none}
@@ -217,6 +226,8 @@ cg-board square.check{background:radial-gradient(ellipse at center,rgba(255,0,0,
   <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="rTitle"></h2><button class="ib" id="rFlip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></div>
   <div class="boardWrap withbar"><div class="evalbar" id="rEvalBar"><i id="rEval" style="height:50%"></i></div><div class="cgw" id="rBoard"></div></div>
   <div class="wide-col">
+    <button class="btn super" id="rSuper" hidden><span>⭐</span><span data-t="superBtn"></span><small>📺 ×2</small></button>
+    <div class="coach" id="rCoach" hidden></div>
     <div class="line" id="rLine"></div>
     <div class="prog" id="rProg" hidden><i></i></div>
     <div class="moves" id="rMoves"></div>
@@ -228,7 +239,7 @@ cg-board square.check{background:radial-gradient(ellipse at center,rgba(255,0,0,
 </div>
 
 <div class="modal" id="mEnd" hidden><div class="box"><div class="big" id="eIcon"></div><h3 id="eTitle"></h3><p id="eSub"></p>
-  <button class="btn pri" id="eReview" data-t="review"></button><div class="row"><button class="btn" id="eRematch" data-t="rematch"></button><button class="btn" id="eNew" data-t="newBot"></button></div></div></div>
+  <button class="btn super" id="eSuper"><span>⭐</span><span data-t="superBtn"></span><small>📺 ×2</small></button><button class="btn pri" id="eReview" data-t="review"></button><div class="row"><button class="btn" id="eRematch" data-t="rematch"></button><button class="btn" id="eNew" data-t="newBot"></button></div></div></div>
 <div class="modal" id="mProfile" hidden><div class="box">
   <h3 data-t="profile"></h3>
   <div class="field"><label data-t="nick"></label><input id="pfNick" maxlength="16" autocomplete="off"></div>
