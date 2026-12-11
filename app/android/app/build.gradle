@@ -37,6 +37,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            applicationIdSuffix '.test'
+            versionNameSuffix '-test'
+        }
         release {
             if (ksFile.exists()) { signingConfig signingConfigs.release }
             minifyEnabled false
