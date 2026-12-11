@@ -414,7 +414,7 @@ const Rev={cg:null,fens:[],moves:[],evals:[],best:[],pvs:[],v2:[],cls:[],idx:0,m
    $('rLine').textContent=this.moves[i-1].san+' — '+t('cl_'+k)+alt+'  ('+this.evalTxt(v)+')'}else if(this.mode=='review')$('rLine').textContent=v!=null?this.evalTxt(v):'';
   const M=$('rMoves');M.innerHTML='';this.moves.forEach((m,j)=>{const e=document.createElement('span');e.className='mv'+(j==i-1?' cur':'');const k=this.shown(j);
    e.innerHTML=(j%2==0?'<span class="n">'+(j/2+1)+'.</span>':'')+'<span></span>'+(k?'<i class="cls '+CLS[k][1]+'">'+CLS[k][0]+'</i>':'');e.children[j%2==0?1:0].textContent=m.san;e.onclick=()=>this.goTo(j+1);M.appendChild(e)});
-  const ce=M.querySelector('.cur');if(ce)ce.scrollIntoView({inline:'center',block:'nearest'});
+  const ce=M.querySelector('.cur');if(ce)M.scrollLeft=ce.offsetLeft-M.offsetLeft-M.clientWidth/2+ce.offsetWidth/2;
   $('rPrev').disabled=i==0;$('rStart').disabled=i==0;$('rNext').disabled=i>=this.fens.length-1;$('rEnd').disabled=i>=this.fens.length-1},
  goTo(i){this.idx=Math.max(0,Math.min(this.fens.length-1,i));this.render();if(this.mode=='free'&&this.evals[this.idx]==null)this.live()},
  user(from,to){const ch=new Chess(this.fens[this.idx]);const p=ch.get(from);const promo=p&&p.type=='p'&&(to[1]=='8'||to[1]=='1')?'q':undefined;let m;try{m=ch.move({from,to,promotion:promo})}catch(e){this.render();return}

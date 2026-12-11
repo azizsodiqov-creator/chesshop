@@ -15,7 +15,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;overscroll-behavior:none}
 body.has-banner{--bh:60px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 14px calc(var(--sab) + var(--bh) + 10px);overflow-y:auto}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 14px calc(var(--sab) + var(--bh) + 10px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .screen[hidden]{display:none}
 .top{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:6px}
 .top h2{margin:0;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -65,7 +65,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .colors button.sel{border-color:var(--brand2);background:var(--card2)}
 .sticky{position:sticky;bottom:calc(-10px - var(--sab) - var(--bh));margin-top:auto;padding:10px 0 4px;background:linear-gradient(transparent,var(--bg) 22%)}
 .boardWrap{position:relative;width:var(--bw);margin:0 auto;aspect-ratio:1;flex:none}
-.boardWrap.withbar{padding-left:14px;width:calc(var(--bw) + 14px)}
+.boardWrap.withbar{padding-left:14px;width:min(calc(var(--bw) + 14px),100%);aspect-ratio:auto}
+.withbar .cgw{height:auto;aspect-ratio:1}
 .cgw{width:100%;height:100%}
 .evalbar{position:absolute;left:0;top:0;bottom:0;width:10px;border-radius:5px;background:#3a3f4f;overflow:hidden}
 .evalbar i{position:absolute;left:0;right:0;bottom:0;background:#f2f2f2;transition:height .3s}
@@ -184,6 +185,7 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 .spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--card2);border-top-color:var(--gold);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .drawbar{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:8px 10px;margin:4px 0;font-weight:700;font-size:13.5px}.drawbar span{flex:1}.drawbar[hidden]{display:none}
 #eSub{white-space:pre-line}
+#rCoach{min-height:128px}#rLine{min-height:22px}
 </style>
 </head>
 <body>
