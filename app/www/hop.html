@@ -470,7 +470,7 @@ const Ads={
  id(k){return AD_IDS[TESTING&&plat!='ios'?'test':plat=='ios'?'ios':'android'][k]},
  async banner(on){if(window.PG){if(!BR||!BR.advertisement.isBannerSupported)return;try{on&&!noAds?BR.advertisement.showBanner('bottom','menu'):BR.advertisement.hideBanner()}catch(e){}return}
    document.body.classList.toggle('has-banner',on);resize&&resize();
-   if(AdMob){try{on?await AdMob.showBanner({adId:this.id('banner'),adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:TESTING}):await AdMob.removeBanner()}catch(e){}}},
+   if(AdMob){this._bw=on;if(!this.ok&&this._ip)await this._ip;if(!this.ok||this._bw!==on)return;try{on?await AdMob.showBanner({adId:this.id('banner'),adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:TESTING}):await AdMob.removeBanner()}catch(e){}}},
  async interstitial(){if(window.PG){if(!BR||noAds||!BR.advertisement.isInterstitialSupported)return true;return new Promise(res=>{interRes=res;try{BR.advertisement.showInterstitial('game_over')}catch(e){interRes=null;res(true);return}
      setTimeout(()=>{const st=BR.advertisement.interstitialState;if(interRes&&st!='loading'&&st!='opened'){interRes=null;res(true)}},1500)})}
    if(AdMob)return this.showK('inter');return demoAd(3)},

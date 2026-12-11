@@ -17,8 +17,8 @@ android {
     defaultConfig {
         applicationId "uz.chesshop.game"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 8
-        versionName "1.4.0"
+        versionCode 9
+        versionName "1.4.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

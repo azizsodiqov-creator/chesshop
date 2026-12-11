@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const {Chess,Chessground}=window.CHL;
 const Engine=window.CHEngine;
 const eng=new Engine();
-const VERSION='1.4.0';
+const VERSION='1.4.1';
 
 /* ---------- storage ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -65,6 +65,7 @@ const Ads={ok:false,pre:{},lastInter:0,
  async reward(){if(!AdMob)return true;return this.show('reward')},
  bannerOn:false,
  async banner(on){on=on&&!noAds&&!!AdMob;if(on===this.bannerOn)return;this.bannerOn=on;document.body.classList.toggle('has-banner',on);
+   if(this._ip)await this._ip;if(!this.ok||this.bannerOn!==on){if(!this.ok){document.body.classList.remove('has-banner');this.bannerOn=false}return}
    try{on?await AdMob.showBanner({adId:this.id('banner'),adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:TESTING}):await AdMob.removeBanner()}catch(e){}setTimeout(resizeBoards,60)}};
 Ads._ip=Ads.init();
 
