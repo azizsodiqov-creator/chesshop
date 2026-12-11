@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const {Chess,Chessground}=window.CHL;
 const Engine=window.CHEngine;
 const eng=new Engine();
-const VERSION='1.4.1';
+const VERSION='1.4.2';
 
 /* ---------- storage ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -191,7 +191,7 @@ const Game={ch:null,cg:null,bot:null,color:'w',over:false,busy:false,hints:0,sai
  end(resigned){const ch=this.ch;let res=null;
   if(resigned)res='loss';else if(ch.isCheckmate())res=ch.turn()==this.color?'loss':'win';else if(ch.isDraw()||ch.isStalemate()||ch.isThreefoldRepetition()||ch.isInsufficientMaterial())res='draw';
   if(!res)return false;this.over=true;this.sync();this.refresh();store.set('cx_cur',null);S.games++;
-  if(res=='win'){S.wins++;if(!S.beaten.includes(this.bot.id))S.beaten.push(this.bot.id);S.ws=(S.ws||0)+1;S.wsMax=Math.max(S.wsMax||0,S.ws);if(Math.ceil(ch.history().length/2)<=25)S.fast=1}else S.ws=0;if(res=='draw')S.draws=(S.draws||0)+1;saveS();setTimeout(()=>SFX[res](),450);
+  if(res=='win'){S.wins++;if(!S.beaten.includes(this.bot.id))S.beaten.push(this.bot.id);S.ws=(S.ws||0)+1;S.wsMax=Math.max(S.wsMax||0,S.ws);if(Math.ceil(ch.history().length/2)<=25)S.fast=1}else S.ws=0;if(res=='draw')S.draws=(S.draws||0)+1;saveS();setTimeout(()=>(SFX[res=='loss'?'lose':res]||SFX.end)(),450);
   const why=resigned?t('byResign'):ch.isCheckmate()?t('byMate'):ch.isStalemate()?t('byStalemate'):ch.isThreefoldRepetition()?t('byRepetition'):ch.isInsufficientMaterial()?t('byMaterial'):t('by50');
   this.say(t(res=='win'?'sayLose':res=='loss'?'sayWin':'sayDraw'));
   setTimeout(()=>{$('eIcon').innerHTML=IMG(res=='win'?'lose_'+this.bot.id:res=='loss'?'win_'+this.bot.id:'m_draw','stk');Ach.check();$('eTitle').textContent=t(res=='win'?'youWon':res=='loss'?'youLost':'draw');$('eSub').textContent=why;$('mEnd').hidden=false},700);
