@@ -86,3 +86,14 @@ on npm as `@playgama/bridge`, the font as `@fontsource/rubik`.
 - Online (Firebase RTDB): `users/`, `queue/{tc}/{uid}`, `games/{gid}` (fr:1 = friendly, unrated), `friends/{code}` rooms.
   Rules: `firebase/database.rules.json` — must be pasted into the Firebase console after changes.
   Local test: `firebase emulators:start --only database,auth --project chess-hop` + `index.html?emu=127.0.0.1`.
+
+## 1.6.1 (Dec 2026): daily tasks, Mistake Gym, Adventure
+- Texts: `chess/i18n3.js`. Logic in `chess/app.js` (modules Tasks, Gym, Adv, before the home section).
+- Tasks: 3 per day (`cx_tasks`), picked from pools; `Tasks.bump(kind)` is called from Puz.win, Game.end, Rush.finish,
+  Rev.review, Adv.done, Gym.solved. All 3 done → streak `cx_tstreak` (also raises S.dmax for the streak achievements).
+- Gym (`cx_gym` {it,q,f}): finished bot/online games with 16+ plies are queued (`Gym.push`), scanned with the engine when the
+  gym screen opens (depth 10), or harvested from a finished review. A user move that loses ≥14 win% becomes an item
+  {fen before opponent's move, mv:[opp, best], pl, pu, a}. Trained in the puzzle screen (mode 'gym'); another move is
+  accepted if the engine keeps it within 6 win% of the best.
+- Adventure (`cx_adv` id→stars): chapter 1 = 6 puzzle stops (3 themed puzzles each, stars by mistakes) + boss game vs Omar
+  (Game.start(...,adv) flag; a win sets 3 stars). Map is `#advMap` (absolutely positioned nodes over an SVG path).

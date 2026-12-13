@@ -96,7 +96,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .turn i{width:18px;height:18px;border-radius:50%;border:2px solid #8892b0;flex:none}
 .pr{background:var(--card);border-radius:12px;padding:5px 12px;text-align:center}
 .pr b{display:block;font-size:17px}.pr small{color:var(--muted);font-size:11px}
-.fb{margin-top:8px;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;gap:8px;padding:0 10px;text-align:center}
+.fb[hidden]{display:none}.fb{margin-top:8px;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;gap:8px;padding:0 10px;text-align:center}
 .fb.ok{background:rgba(53,194,107,.18);color:#7ff0aa}.fb.bad{background:rgba(255,90,95,.16);color:#ff9a9d}.fb.info{background:var(--card);color:var(--muted);font-weight:600}
 .rushbar{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .rushbar[hidden]{display:none}
@@ -195,6 +195,21 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 .dots{display:flex;gap:7px;justify-content:center;margin:10px 0 4px}.dots i{width:11px;height:11px;border-radius:50%;background:var(--card2)}.dots i.cur{background:var(--gold)}.dots i.ok{background:var(--ok)}
 #lIntroBox{margin-top:12px}
 .fcode{max-width:240px;text-align:center;font:800 24px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:4px;text-transform:uppercase}.fcode.big{font-size:38px;letter-spacing:6px;color:var(--gold);background:var(--card);border-radius:16px;padding:14px 18px;cursor:pointer}
+.card.tasks{grid-column:1/-1;min-height:0;gap:8px;padding:12px 14px}.card.tasks .th{display:flex;align-items:center;gap:8px}.card.tasks .th b{flex:1}
+.fire{background:var(--card2);border-radius:10px;padding:3px 10px;font-weight:800;font-size:14px;color:var(--gold)}.fire.off{color:var(--muted);filter:grayscale(1)}
+.tl{display:flex;flex-direction:column;gap:6px}.trow{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:12px;padding:9px 11px;text-align:left;font-size:14px;font-weight:600;width:100%}
+.trow .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;font-weight:900}.trow.ok .ck{background:var(--ok);border-color:var(--ok)}.trow.ok span.tx{color:var(--muted);text-decoration:line-through}
+.trow .tx{flex:1;min-width:0}.trow .pg{font-size:12.5px;color:var(--gold);font-weight:800}.tdone{font-size:13px;color:var(--ok);font-weight:700;text-align:center;padding:2px}
+.card.adv{background:linear-gradient(135deg,#7a3dff,#ff7a45)}.card.adv small{color:#ffe9dc}
+.advav{display:flex;flex:none}.advav .av{width:40px;height:40px;border:2px solid #fff3;margin-left:-12px}.advav .av:first-child{margin-left:0}
+.chap{background:var(--card);border-radius:14px;padding:10px 14px;margin:4px 0 6px;text-align:center}.chap b{display:block}.chap small{color:var(--muted)}.chap.lock{opacity:.6;margin-top:10px}
+.map{position:relative;flex:none;margin:6px 0}.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:110px;text-align:center}
+.node .av{width:62px;height:62px;border:3px solid var(--brand2);background:var(--card2);box-shadow:0 4px 0 #0006}.node.boss .av{width:74px;height:74px;border-color:var(--gold)}
+.node.done .av{border-color:var(--ok)}.node.lock .av{filter:grayscale(1) brightness(.6);border-color:var(--line)}.node.cur .av{animation:nodep 1.6s infinite}
+@keyframes nodep{50%{box-shadow:0 0 0 7px #5a7dff55,0 4px 0 #0006}}
+.node b{font-size:12.5px;line-height:1.15;background:var(--bg);border-radius:6px;padding:1px 5px}.node .stars{font-size:13px;letter-spacing:1px;color:var(--gold);min-height:16px}.node .stars i{font-style:normal;color:var(--line)}.node .lk{position:absolute;top:40px;font-size:16px}
+.gymc{display:flex;gap:12px;align-items:center}.gymc img{width:72px;height:72px;flex:none}.gymc p{margin:0;font-size:14px}
 #rCoach{min-height:128px}#rLine{min-height:22px}
 </style>
 </head>
@@ -208,13 +223,16 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
   <div class="live" id="live" hidden><i></i><span id="liveNow"></span><span class="sep">·</span><span id="liveDay"></span></div>
   <div class="grid">
     <button class="card play wide" id="goBots"><img class="ic big" src="img/ic_bots.webp" alt=""><div><b data-t="playBots"></b><br><small data-t="playBotsD"></small></div></button>
+    <div class="card tasks" id="tasksCard"><div class="th"><b data-t="tasksT"></b><span class="fire" id="tStreak">🔥 0</span></div><div class="tl" id="tList"></div></div>
+    <button class="card adv wide" id="goAdv"><span class="soon new" data-t="newBadge"></span><span class="advav" id="advAvs"></span><div style="flex:1;min-width:0"><b data-t="adv"></b><br><small id="advSub"></small></div></button>
     <button class="card daily wide" id="goDaily"><div class="mini" id="dailyMini"></div><div style="flex:1"><b data-t="daily"></b><br><small id="dailySub"></small></div><img class="ic dl" src="img/ic_streak.webp" alt=""></button>
     <button class="card" id="goPuz"><img class="ic" src="img/ic_puzzles.webp" alt=""><b data-t="puzzles"></b><small data-t="puzzlesD"></small></button>
     <button class="card" id="goRush"><img class="ic" src="img/ic_rush.webp" alt=""><b data-t="rush"></b><small data-t="rushD"></small></button>
-    <button class="card" id="goOnline"><span class="soon new" data-t="newBadge"></span><img class="ic" src="img/ic_online.webp" alt=""><b data-t="online"></b><small data-t="onlineD"></small></button>
-    <button class="card" id="goLearn"><span class="soon new" data-t="newBadge"></span><img class="ic" src="img/ic_learn.webp" alt=""><b data-t="learn"></b><small data-t="learnD"></small></button>
+    <button class="card" id="goOnline"><img class="ic" src="img/ic_online.webp" alt=""><b data-t="online"></b><small data-t="onlineD"></small></button>
+    <button class="card" id="goLearn"><img class="ic" src="img/ic_learn.webp" alt=""><b data-t="learn"></b><small data-t="learnD"></small></button>
+    <button class="card" id="goGym"><span class="soon new" id="gymBadge" data-t="newBadge"></span><img class="ic" src="img/m_review.webp" alt=""><b data-t="gym"></b><small data-t="gymD"></small></button>
     <button class="card" id="goAnalysis"><img class="ic" src="img/ic_analysis.webp" alt=""><b data-t="analysis"></b><small data-t="analysisD"></small></button>
-    <button class="card" id="goHop"><img class="ic" src="img/ic_arcade.webp" alt=""><b data-t="arcade"></b><small data-t="arcadeD"></small></button>
+    <button class="card wide" id="goHop"><img class="ic big" src="img/ic_arcade.webp" alt=""><div><b data-t="arcade"></b><br><small data-t="arcadeD"></small></div></button>
   </div>
   <div class="sect" data-t="yourStats"></div>
   <div class="stats">
@@ -234,6 +252,21 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 <div class="screen" id="s-learn" hidden>
   <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="learn"></h2><span class="achc" id="lesCount"></span></div>
   <div class="lessons" id="lesList"></div>
+</div>
+
+<div class="screen" id="s-adv" hidden>
+  <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="adv"></h2><span class="achc" id="advStars"></span></div>
+  <div class="chap"><b data-t="advCh1"></b></div>
+  <div class="map" id="advMap"></div>
+  <div class="chap lock"><b data-t="advCh2"></b><small data-t="advSoon"></small></div>
+</div>
+
+<div class="screen" id="s-gym" hidden>
+  <div class="top"><button class="ib back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-t="gym"></h2></div>
+  <div class="coach gymc"><img class="im" src="img/m_review.webp" alt=""><p data-t="gymIntro"></p></div>
+  <div class="stats"><div class="stat"><b id="gymN">0</b><small id="gymNL"></small></div><div class="stat"><b id="gymF">0</b><small id="gymFL"></small></div></div>
+  <div class="fb info" id="gymSt" style="margin-top:12px"></div>
+  <div class="sticky"><button class="btn pri" id="gymGo" style="width:100%" data-t="gymStart"></button></div>
 </div>
 
 <div class="screen" id="s-les" hidden>
@@ -363,6 +396,7 @@ img.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 <script src="chess/engine.js"></script>
 <script src="chess/i18n.js"></script>
 <script src="chess/i18n2.js"></script>
+<script src="chess/i18n3.js"></script>
 <script src="chess/learn.js"></script>
 <script src="chess/app.js"></script>
 </body>
