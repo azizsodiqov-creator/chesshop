@@ -97,3 +97,18 @@ on npm as `@playgama/bridge`, the font as `@fontsource/rubik`.
   accepted if the engine keeps it within 6 win% of the best.
 - Adventure (`cx_adv` id→stars): chapter 1 = 6 puzzle stops (3 themed puzzles each, stars by mistakes) + boss game vs Omar
   (Game.start(...,adv) flag; a win sets 3 stars). Map is `#advMap` (absolutely positioned nodes over an SVG path).
+
+## 1.6.1 part 2 (Dec 2026): coach, 2 players, progress, adventure ch2, reminders, feedback
+- Texts: `chess/i18n4.js`. `Game.start(bot,color,{pgn,tc,clk,adv,fen,local})`; `Game.rematch()`.
+- Coach (`cx_coach`, default on; chip on the bots screen + profile): untimed bot games from the start position. On the user's turn
+  `coachPre()` evaluates (depth 11); after the move `coachCheck()` (depth 10) flags a drop of ≥18 win% → info dialog with take-back.
+- `info()` buttons may carry `esc:1`: that button's callback runs when Android back closes the dialog.
+- Pass-and-play: `Game.start(null,'w',{local:1})` (LOCAL pseudo-bot), board flips each move (`cx_ppflip`).
+- History `Hist` (`cx_hist`, last 30 games as UCI lists; bot, online, local), puzzle-rating history `cx_prh` (one point per day).
+  Progress screen `s-prog` (`Prog.render`), tap a game → `Rev.review`.
+- Adventure: ADV entries have `ch` (1|2). Chapter 2 (Endgame Castle): theme stops + practice stops (`prac`, `fen`, `st` = move
+  thresholds for 3/2 stars, played as `Game.start(bot,'w',{adv,fen})`) + boss2 vs Mei. Chapters unlock in order (prev stop done).
+- Reminders: `@capacitor/local-notifications`, `Remind.plan()` schedules up to 3 inexact 19:00 notifications (ids 1-3) on start,
+  on app hide and when the daily tasks are done; permission asked after the first finished day (`cx_remAsked`). Toggle `cx_rem`.
+  SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM are removed in AndroidManifest (tools:node="remove"). Icon: res/drawable/ic_stat_notify.xml.
+- Feedback: home footer link + About dialog → mailto azizsodiqov32@gmail.com with version/language.
