@@ -17,7 +17,7 @@ android {
     defaultConfig {
         applicationId "uz.chesshop.game"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 15
+        versionCode 16
         versionName "1.6.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
