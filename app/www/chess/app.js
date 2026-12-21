@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const {Chess,Chessground}=window.CHL;
 const Engine=window.CHEngine;
 const eng=new Engine();
-const VERSION='1.6.1';
+const VERSION='1.6.2';
 
 /* ---------- storage ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -602,6 +602,7 @@ const Online={st:'idle',F:null,db:null,uid:null,offset:0,rat:store.get('cx_orat'
    if(!(g.m||'').startsWith(this.applied)){this.ch=new Chess();for(const u of all)last=uciMove(this.ch,u)}
    else{const done=this.applied?this.applied.split(' ').length:0;for(const u of all.slice(done))last=uciMove(this.ch,u)}
    this.applied=g.m||'';if(last&&!first&&last.color!=this.color)moveSound(last);this.sync(last?[last.from,last.to]:undefined);this.moves()}
+  else if(first){this.sync();this.moves()}
   const opc=this.color=='w'?'b':'w';const on=g.on&&g.on[opc];if(on===false){if(!this.oppOff)this.oppOff=Date.now()}else this.oppOff=0;
   $('oDrawBar').hidden=!(g.st==0&&g.dr&&g.dr!=this.color);this.note();
   $('oResign').querySelector('small').textContent=t(this.n()<2?'abort':'resign');$('oDraw').disabled=g.st!=0||this.n()<2||g.dr==this.color;
