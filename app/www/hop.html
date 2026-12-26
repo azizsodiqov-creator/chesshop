@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#2f5bff">
 <title>Chess Hop · Arcade</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
@@ -19,7 +20,7 @@ LAYOUT: menyu markazda bir ustun; HUD tepada; banner pastda
 :root{--ink:#141a33;--brand:#2f5bff;--brand-d:#1d3fd1;--sun:#ffd23f;--coral:#ff6b5b;--card:#ffffff;--muted:#5d6687;--line:#e2e7f5;--soft:#f1f4ff;--bn:0px;color-scheme:light}
 :root[data-theme=dark]{--card:#1a2142;--ink:#f1f4ff;--muted:#a7b0d4;--line:#2c3566;--soft:#232c58}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--card:#1a2142;--ink:#f1f4ff;--muted:#a7b0d4;--line:#2c3566;--soft:#232c58}}
-body.has-banner{--bn:56px}
+body.has-banner{--bn:64px}
 body.pg.has-banner{--bn:96px}
 body.pg #banner{display:none!important}
 .onb{position:fixed;left:50%;bottom:calc(var(--bn) + max(92px,env(safe-area-inset-bottom) + 70px));width:64px;height:64px;margin-left:-32px;border-radius:50%;border:4px solid #2f5bff;pointer-events:none;opacity:0;transition:opacity .4s}
@@ -75,7 +76,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .screen{justify-content:flex-start}.screen>.card,.screen>.adbox{margin:auto 0;flex:none}#menu .brand{margin-top:auto}#menu .tools{margin-bottom:auto}
 #menu{padding-top:max(66px,env(safe-area-inset-top));background:linear-gradient(rgba(228,236,255,.82),rgba(195,211,255,.9));backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .brand{display:flex;align-items:center;gap:12px}
-.brand svg{width:60px;height:60px;flex:none;filter:drop-shadow(0 4px 0 rgba(20,26,51,.18))}
+.brand img{border-radius:16px;width:60px;height:60px;flex:none;filter:drop-shadow(0 4px 0 rgba(20,26,51,.18))}
 .word{font-size:clamp(38px,9vw,50px);font-weight:800;line-height:1;letter-spacing:-.03em;color:#141a33}
 .tag{margin:0;color:#3b4570;font-weight:500;text-align:center;max-width:320px}
 .show{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;width:min(360px,100%)}
@@ -192,7 +193,7 @@ body.nocloud .cloud{display:none}
 #err{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;font-weight:700}
 @media(max-height:720px){#menu{gap:6px;padding-top:max(56px,env(safe-area-inset-top))}#hero{max-height:clamp(120px,calc(100svh - 480px),24svh)}.pname{min-height:0}.pname b{font-size:20px}.play{min-height:52px;font-size:21px}.chip{min-height:46px}.chip i{width:32px;height:32px}.tool{min-height:48px;padding:4px 8px}.tag{display:none}.sw{width:38px;height:38px}}
 @media(min-width:700px){.tools{max-width:620px}}
-@media(max-height:640px){.brand svg{width:46px;height:46px}.word{font-size:34px}.tag{display:none}#hero{max-height:30svh}}
+@media(max-height:640px){.brand img{width:46px;height:46px}.word{font-size:34px}.tag{display:none}#hero{max-height:30svh}}
 @media(pointer:coarse){#menu{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(rgba(228,236,255,.9),rgba(195,211,255,.95))}}
 @media(prefers-reduced-motion:reduce){.cloud{animation:none}.hud,#hint,.power,#hero{transition:none}}
 </style>
@@ -217,10 +218,10 @@ body.nocloud .cloud{display:none}
 
 <!-- MAIN MENU -->
 <div class="screen" id="menu">
-  <a class="homeBtn" id="homeBtn" href="index.html" aria-label="Chess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>♞</span></a>
+  <a class="homeBtn" id="homeBtn" href="index.html" aria-label="Chess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><img src="img/logo.webp" alt="" style="width:30px;height:30px;border-radius:9px;display:block"></a>
   <div class="coinbar"><i class="coin"></i><b id="coinMenu">0</b></div>
   <div class="brand">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2f5bff"/><path d="M0 40h16v16H0zM16 56h16v8H16zM32 40h16v16H32zM48 56h16v8H48z" fill="#2449e6"/><path d="M8 22Q20 2 40 10" fill="none" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 6"/><g transform="translate(33 54) scale(.43)"><path fill="#fff" d="M-26 0L26 0Q27-7 20-9L17-14L14-16Q15-30 10-40Q18-42 24-46Q30-50 28-55Q27-60 22-62Q16-66 12-72L8-82L4-90Q1-86-2-80Q-10-78-14-74Q-24-64-22-50Q-20-36-16-16L-17-14L-20-9Q-27-7-26 0Z"/><circle cx="12" cy="-65" r="3.4" fill="#2f5bff"/></g></svg>
+    <img src="img/logo.webp" alt="">
     <div class="word">Chess Hop</div>
   </div>
   <p class="tag" data-t="tag"></p>

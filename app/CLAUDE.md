@@ -112,3 +112,10 @@ on npm as `@playgama/bridge`, the font as `@fontsource/rubik`.
   on app hide and when the daily tasks are done; permission asked after the first finished day (`cx_remAsked`). Toggle `cx_rem`.
   SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM are removed in AndroidManifest (tools:node="remove"). Icon: res/drawable/ic_stat_notify.xml.
 - Feedback: home footer link + About dialog → mailto azizsodiqov32@gmail.com with version/language.
+
+## 1.6.2 UI pass (Dec 2026)
+- Logo: `store/logo-master-2048.png` → `www/img/logo.webp` (home, About, arcade), launcher mipmaps, splash.
+- Home: the online card (`#onlCard`: quick match `goQuick`, friend room `goFriend`, live counters) is first; `goTwo` = 2 players.
+- `body::before/::after` cover the status bar and the nav bar + banner area. Banner height comes from AdMob `bannerAdSizeChanged`
+  (`--adh`, default 64px). `.sticky` uses bottom:-10px (Chrome already subtracts the screen padding).
+- Do not add class `prog` to cards: `.prog` is the 8px progress bar style.

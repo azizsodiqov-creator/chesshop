@@ -54,6 +54,7 @@ const noAds=store.get('ch_noads',false);
 const Ads={ok:false,pre:{},lastInter:0,
  async init(){if(!AdMob)return;try{await AdMob.initialize({initializeForTesting:TESTING});
    try{const ci=await AdMob.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status=='REQUIRED')await AdMob.showConsentForm()}catch(e){}
+   try{AdMob.addListener('bannerAdSizeChanged',z=>{const h=z&&z.height;if(h>=0&&h<=120)document.body.style.setProperty('--adh',h+'px')})}catch(e){}
    this.ok=true;this.load('reward');if(!noAds)this.load('inter')}catch(e){}},
  id(k){return AD_IDS[TESTING?'test':'android'][k]},
  load(k){if(!AdMob||!this.ok)return Promise.resolve(false);if(this.pre[k])return this.pre[k];
@@ -858,7 +859,11 @@ $('goBots').onclick=()=>{renderBots();go('bots')};
 $('goDaily').onclick=()=>Puz.open('daily');$('goPuz').onclick=()=>Puz.open('rated');$('goRush').onclick=()=>Puz.open('rush');
 $('goAnalysis').onclick=()=>{Rev.free();go('rev')};
 $('goHop').onclick=()=>{S.hop=1;saveS();Ach.check(true);location.href='hop.html'};
-$('goOnline').onclick=()=>Online.open();$('goLearn').onclick=()=>{Learn.list();go('learn')};
+$('goOnline').onclick=()=>Online.open();
+$('goQuick').onclick=async()=>{await Online.open();if(cur=='online'&&Online.st=='idle'&&Online.db)Online.seek()};
+$('goFriend').onclick=async()=>{await Online.open();if(cur=='online'&&Online.st=='idle'&&Online.db)Online.status('friend')};
+$('goTwo').onclick=()=>$('ppGo').onclick();
+$('goLearn').onclick=()=>{Learn.list();go('learn')};
 $('goAch').onclick=()=>{Ach.render();go('ach')};
 $('fbLnk').onclick=e=>{e.preventDefault();feedback()};
 function feedback(){const sub=encodeURIComponent('ChessHop '+VERSION+' — '+t('feedback'));const body=encodeURIComponent('\n\n---\nChessHop '+VERSION+' · '+lang+' · '+(isNative?'android':'web'));
@@ -867,7 +872,7 @@ $('goProg').onclick=()=>go('prog');
 $('ppGo').onclick=()=>{Game.start(null,'w',{local:1});go('game')};
 function coachUi(){$('coachL').textContent=t('coach')+': '+t(coachOn?'on':'off');$('coachTg').classList.toggle('on',coachOn)}
 $('coachTg').onclick=()=>{coachOn=!coachOn;store.set('cx_coach',coachOn);coachUi();toast(t(coachOn?'coachOnT':'coachOffT'))};
-$('aboutLnk').onclick=e=>{e.preventDefault();info('♞','ChessHop '+VERSION,t('aboutText'),[{l:t('feedback'),f:()=>feedback()},{l:t('source'),f:()=>open('https://github.com/azizsodiqov-creator/chesshop','_blank')},{l:t('privacy'),f:()=>open('https://azizsodiqov-creator.github.io/chess-hop/privacy.html','_blank')},{l:t('ok'),pri:1}])};
+$('aboutLnk').onclick=e=>{e.preventDefault();info('@logo','ChessHop '+VERSION,t('aboutText'),[{l:t('feedback'),f:()=>feedback()},{l:t('source'),f:()=>open('https://github.com/azizsodiqov-creator/chesshop','_blank')},{l:t('privacy'),f:()=>open('https://azizsodiqov-creator.github.io/chess-hop/privacy.html','_blank')},{l:t('ok'),pri:1}])};
 
 /* ---------- back button & exit ---------- */
 const CapApp=isNative&&Cap.Plugins?Cap.Plugins.App:null;
