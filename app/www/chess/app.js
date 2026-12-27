@@ -101,9 +101,9 @@ function material(ch){const c={w:{p:0,n:0,b:0,r:0,q:0},b:{p:0,n:0,b:0,r:0,q:0}};
   return{w:capBy('w'),b:capBy('b'),diff:s.w-s.b}}
 
 /* ---------- router ---------- */
-const SCREENS=['home','bots','game','puz','rev','ach','online','og','learn','les','adv','gym','prog'];
+const SCREENS=['home','bots','game','puz','rev','ach','online','og','learn','les','adv','gym','prog','ph'];
 let cur='home';
-function show(name){SCREENS.forEach(s=>$('s-'+s).hidden=s!=name);cur=name;Ads.banner(name=='home'||name=='bots');if(name=='home')refreshHome();if(name=='learn')Learn.list();if(name=='adv')Adv.render();if(name=='prog')Prog.render();if(name=='gym'){Gym.ui();Gym.scan()}else Gym.stop();
+function show(name){SCREENS.forEach(s=>$('s-'+s).hidden=s!=name);cur=name;Ads.banner(name=='home'||name=='bots');if(name=='home')refreshHome();if(name=='learn')Learn.list();if(name=='adv')Adv.render();if(name=='prog')Prog.render();if(name=='ph')Hub.render();if(name=='gym'){Gym.ui();Gym.scan()}else Gym.stop();
   if(name!='puz')Rush.pause();setTimeout(resizeBoards,30)}
 function go(name){if(name==cur)return;history.pushState({s:name},'','#'+name);show(name)}
 addEventListener('popstate',e=>{const s=(e.state&&e.state.s)||'home';if(cur=='game'&&s!='game')Game.leave();if(cur=='og'&&s!='og')Online.leave();if(cur=='online'&&s!='online'&&s!='og')Online.cancel();if(cur=='rev'&&s!='rev')Rev.leave();show(s)});
@@ -284,20 +284,36 @@ let PZ=null,PZload=null;
 function loadPuzzles(){if(PZ)return Promise.resolve(PZ);if(PZload)return PZload;
   PZload=fetch('chess/puzzles.json').then(r=>r.json()).then(d=>{PZ={themes:d.themes,list:d.p.map(s=>{const a=s.split('|');return{id:a[0],fen:a[1],moves:a[2].split(' '),rating:+a[3],th:a[4]?a[4].split('.').map(i=>d.themes[+i]):[]}})};return PZ});return PZload}
 let seen=new Set(store.get('cx_seen',[]));
-function pickPuzzle(r,exclude){const L=PZ.list;let lo=0,hi=L.length;while(lo<hi){const m=(lo+hi)>>1;L[m].rating<r?lo=m+1:hi=m}
-  for(let w=60;w<3000;w*=2){const c=[];for(let i=Math.max(0,lo-w);i<Math.min(L.length,lo+w);i++){const p=L[i];if(Math.abs(p.rating-r)<=w&&!seen.has(p.id)&&p!==exclude)c.push(p)}if(c.length)return c[Math.floor(Math.random()*c.length)]}
-  return L[Math.floor(Math.random()*L.length)]}
-function markSeen(id){seen.add(id);const a=[...seen];if(a.length>4000)seen=new Set(a.slice(-3000));store.set('cx_seen',[...seen])}
+/* rating packs: chess/pz/{4..29}.txt = puzzles rated b*100..b*100+99, sorted by rating, loaded on demand (6 kept in memory) */
+const Packs={ix:null,L:new Map(),pr:{},
+ index(){return this.ip||(this.ip=fetch('chess/pz/index.json').then(r=>r.json()).then(d=>this.ix=d).catch(()=>{this.ip=null;return null}))},
+ b(r){return Math.max(4,Math.min(29,Math.floor(r/100)))},
+ async load(b){if(b<4||b>29)return;if(this.L.has(b)){const v=this.L.get(b);this.L.delete(b);this.L.set(b,v);return}if(this.pr[b])return this.pr[b];
+  return this.pr[b]=(async()=>{try{const d=await this.index();if(!d)return;const x=await(await fetch('chess/pz/'+b+'.txt')).text();
+   this.L.set(b,x.split('\n').filter(Boolean).map(s=>{const a=s.split('|');return{id:a[0],fen:a[1]+' 0 1',moves:a[2].split(' '),rating:+a[3],th:a[4]?a[4].split('.').map(i=>d.themes[+i]):[]}}));
+   while(this.L.size>6)this.L.delete(this.L.keys().next().value)}catch(e){}finally{delete this.pr[b]}})()},
+ near(r){const b=this.b(r);return Promise.all([this.load(b),this.load(Math.max(4,this.b(r-60))),this.load(this.b(r+60))])}};
+function pickFrom(r,w,f){const c=[];for(const L of [PZ.list,...Packs.L.values()]){let lo=0,hi=L.length;while(lo<hi){const m=(lo+hi)>>1;L[m].rating<r-w?lo=m+1:hi=m}
+  for(let i=lo;i<L.length&&L[i].rating<=r+w;i++)if(f(L[i]))c.push(L[i])}return c.length?c[Math.floor(Math.random()*c.length)]:null}
+function pickPuzzle(r,exclude){for(let w=60;w<4000;w*=2){const p=pickFrom(r,w,p=>!seen.has(p.id)&&p!==exclude);if(p)return p}
+  return pickFrom(r,4000,p=>p!==exclude)}
+async function pickTheme(r,th,exclude){const b=Packs.b(r);await loadPuzzles();const f=p=>p!==exclude&&p.th.includes(th);
+  for(let d=0;d<26;d++){await Promise.all([Packs.load(b-d),Packs.load(b+d)]);const p=pickFrom(r,60+d*100,p=>f(p)&&!seen.has(p.id));if(p)return p}
+  await Packs.near(r);return pickFrom(r,4000,f)}
+function markSeen(id){seen.add(id);const a=[...seen];if(a.length>15000)seen=new Set(a.slice(-13000));store.set('cx_seen',[...seen])}
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function dailyPuzzle(){const k=dayKey();let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const pool=PZ.list.filter(p=>p.rating>=1300&&p.rating<=2000);return pool[h%pool.length]}
-const TH_SHOW=['mateIn1','mateIn2','mateIn3','fork','pin','skewer','sacrifice','discoveredAttack','deflection','attraction','hangingPiece','backRankMate','promotion','zugzwang','trappedPiece','intermezzo','quietMove','defensiveMove','clearance','endgame','opening'];
+const TH_SHOW=['mateIn1','mateIn2','mateIn3','fork','pin','skewer','sacrifice','discoveredAttack','deflection','attraction','hangingPiece','backRankMate','promotion','zugzwang','trappedPiece','intermezzo','quietMove','defensiveMove','clearance','mateIn4','smotheredMate','doubleCheck','kingsideAttack','queensideAttack','exposedKing','advancedPawn','pawnEndgame','rookEndgame','bishopEndgame','knightEndgame','queenEndgame','xRayAttack','interference','attackingF2F7','endgame','opening'];
+const PDIFF=[-300,0,300,600];let pdiff=store.get('cx_pdiff',1);const pTarget=()=>Math.max(400,Math.min(3000,S.pr+(PDIFF[pdiff]||0)));
 
 const TM_IMG={fork:'fork',pin:'pin',skewer:'skewer',sacrifice:'sacrifice',discoveredAttack:'discovered',mateIn1:'mate',mateIn2:'mate',mateIn3:'mate',backRankMate:'mate',promotion:'promotion',defensiveMove:'defense',endgame:'endgame',opening:'opening'};
 const Puz={cg:null,p:null,ch:null,step:0,mode:'rated',failed:false,done:false,hinted:false,
  init(){if(!this.cg)this.cg=Chessground($('pBoard'),{animation:{duration:250},highlight:{lastMove:true,check:true},movable:{free:false,showDests:true},premovable:{enabled:false},drawable:{enabled:false}})},
- async open(mode,first){if(mode!='rush'){Rush.on=false;Rush.pause()}this.mode=mode;$('pTitle').textContent=t(mode=='daily'?'daily':mode=='rush'?'rush':mode=='gym'?'gym':mode=='adv'?'adv':'puzzles');$('rushBar').hidden=mode!='rush';$('pRateBox').hidden=mode!='rated';
-  $('pActs').hidden=false;this.fb('info',t('loading'));go('puz');this.init();await loadPuzzles();
-  if(mode=='rush')Rush.start();else this.load(first||(mode=='daily'?dailyPuzzle():pickPuzzle(S.pr)))},
+ async open(mode,first,theme){const tk=this.tk=(this.tk||0)+1;this.theme=theme||null;if(mode!='rush'){Rush.on=false;Rush.pause()}this.mode=mode;$('pTitle').textContent=t(mode=='daily'?'daily':mode=='rush'?'rush':mode=='gym'?'gym':mode=='adv'?'adv':mode=='theme'?'tm_'+theme:'puzzles');$('rushBar').hidden=mode!='rush';$('pRateBox').hidden=mode!='rated';
+  $('pActs').hidden=false;this.fb('info',t('loading'));go('puz');this.init();if(mode!='rush')this.idle();await loadPuzzles();
+  if(mode=='rated')await Packs.near(pTarget());if(mode=='rush')await Packs.near(600);if(mode=='theme')first=await pickTheme(pTarget(),theme,null);
+  if(tk!=this.tk||cur!='puz')return;if(mode=='rush')Rush.start();else this.load(first||(mode=='daily'?dailyPuzzle():pickPuzzle(pTarget())))},
+ idle(){this.p=null;this.done=true;this.cg.set({movable:{color:undefined,dests:new Map()}});$('pNext').hidden=true;$('pSol').disabled=$('pHint').disabled=true;$('pTurn').textContent='';$('pThemes').textContent=''},
  fb(c,txt){const e=$('pFb');e.className='fb '+c;e.textContent=txt},
  load(p){this.p=p;this.ch=new Chess(p.fen);this.step=0;this.failed=false;this.done=false;this.hinted=false;this.checking=0;if(this.mode=='adv')Adv.title();
   const me=this.ch.turn()=='w'?'black':'white';this.myc=me[0];
@@ -325,6 +341,7 @@ const Puz={cg:null,p:null,ch:null,step:0,mode:'rated',failed:false,done:false,hi
   const clean=!this.failed&&!this.hinted;
   if(this.mode=='gym'){Gym.solved(this.p,clean,true);this.fb('ok',clean?t(this.p.alt?'gymAlt':'gymOk'):t('gymStay'));this.showThemes();return}
   if(this.mode=='adv'){this.fb('ok',t(this.failed?'solvedRetry':'solved'));this.showThemes();Adv.solved(clean);return}
+  if(this.mode=='theme'&&clean){const q=store.get('cx_thp',{});q[this.theme]=(q[this.theme]||0)+1;store.set('cx_thp',q)}
   let d=0;if(this.mode=='rated'&&!this.failed)d=this.hinted?0:this.rate(1);
   this.fb('ok',this.failed?t('solvedRetry'):t('solved')+(d?' '+(d>0?'+':'')+d:''));this.showThemes();
   if(this.mode=='daily'){const D=store.get('cx_daily',{});if(D.last!=dayKey()){const y=dayKey(new Date(Date.now()-864e5));D.streak=D.last==y?(D.streak||0)+1:1;D.last=dayKey();store.set('cx_daily',D);S.dmax=Math.max(S.dmax||0,D.streak);saveS()}}},
@@ -335,9 +352,23 @@ const Puz={cg:null,p:null,ch:null,step:0,mode:'rated',failed:false,done:false,hi
  async solution(){if(this.done)return;if(!this.failed&&this.mode=='rated'){this.failed=true;this.rate(0)}this.done=true;this.sync();$('pSol').disabled=true;
   while(this.step<this.p.moves.length){await new Promise(r=>setTimeout(r,600));const m=uciMove(this.ch,this.p.moves[this.step]);if(!m)break;this.step++;moveSound(m);this.sync([m.from,m.to])}
   this.fb('info',t('solShown'));this.showThemes();if(this.mode=='gym')Gym.solved(this.p,false);else markSeen(this.p.id);if(this.mode=='adv')Adv.solved(false)},
- next(){if(this.mode=='gym'){Gym.next();return}if(this.mode=='adv'){Adv.next();return}if(this.mode=='daily'){this.mode='rated';$('pTitle').textContent=t('puzzles');$('pRateBox').hidden=false}
-  S.pn%6==5&&Ads.inter();this.load(pickPuzzle(S.pr,this.p))}};
+ next(){if(this.mode=='gym'){Gym.next();return}if(this.mode=='adv'){Adv.next();return}
+  if(this.mode=='theme'){const tk=this.tk,th=this.theme;this.tn=(this.tn||0)+1;this.tn%6==5&&Ads.inter();$('pNext').disabled=true;pickTheme(pTarget(),th,this.p).then(p=>{$('pNext').disabled=false;if(p&&tk==this.tk&&cur=='puz')this.load(p)});return}if(this.mode=='daily'){this.mode='rated';$('pTitle').textContent=t('puzzles');$('pRateBox').hidden=false}
+  S.pn%6==5&&Ads.inter();this.load(pickPuzzle(pTarget(),this.p));Packs.near(pTarget())}};
 $('pHint').onclick=()=>Puz.hint();$('pSol').onclick=()=>Puz.solution();$('pNext').onclick=()=>Puz.next();
+
+/* puzzle hub: rated training with a difficulty offset + theme training (unrated, cx_thp theme→solved cleanly) */
+const HUB=[['phMate',['mateIn1','mateIn2','mateIn3','mateIn4','backRankMate','smotheredMate']],
+ ['phTac',['fork','pin','skewer','discoveredAttack','doubleCheck','hangingPiece','trappedPiece','sacrifice','deflection','attraction','clearance','interference','xRayAttack','intermezzo','quietMove','zugzwang']],
+ ['phAtt',['kingsideAttack','queensideAttack','exposedKing','attackingF2F7','defensiveMove']],
+ ['phEnd',['pawnEndgame','rookEndgame','bishopEndgame','knightEndgame','queenEndgame','promotion','advancedPawn','opening']]];
+const HUB_IC={mateIn4:'mate',smotheredMate:'mate',kingsideAttack:'sacrifice',queensideAttack:'sacrifice',exposedKing:'mate',attackingF2F7:'fork',doubleCheck:'discovered',pawnEndgame:'endgame',rookEndgame:'endgame',bishopEndgame:'endgame',knightEndgame:'endgame',queenEndgame:'endgame',advancedPawn:'promotion',hangingPiece:'fork',trappedPiece:'pin',deflection:'skewer',attraction:'sacrifice',clearance:'discovered',interference:'pin',xRayAttack:'skewer',intermezzo:'fork',quietMove:'defense',zugzwang:'defense'};
+const Hub={async render(){const N=n=>n.toLocaleString(lang);$('phRate').textContent=S.pr;$('phSolved').textContent=t('phSolved',N(S.ps||0));
+  const D=$('phDiff');D.innerHTML='';PDIFF.forEach((_,i)=>{const b=document.createElement('button');b.className=i==pdiff?'sel':'';b.textContent=t('df'+i);b.onclick=()=>{pdiff=i;store.set('cx_pdiff',i);[...D.children].forEach((x,j)=>x.className=j==i?'sel':'')};D.appendChild(b)});
+  const ix=await Packs.index();$('phCount').textContent=ix?t('phCount',N(ix.n)):'';const q=store.get('cx_thp',{});const G=$('phList');G.innerHTML='';
+  HUB.forEach(([g,l])=>{const h=document.createElement('div');h.className='sect';h.textContent=t(g);G.appendChild(h);const W=document.createElement('div');W.className='phg';G.appendChild(W);
+   l.forEach(x=>{const n=ix&&ix.th[x]||0;const b=document.createElement('button');b.className='pht';b.innerHTML=IMG('tm_'+(TM_IMG[x]||HUB_IC[x]))+'<span><b></b><small></small></span>';b.querySelector('b').textContent=t('tm_'+x);b.querySelector('small').textContent=n?t('phOf',N(q[x]||0),N(n)):'';b.onclick=()=>Puz.open('theme',null,x);W.appendChild(b)})})}};
+$('phGo').onclick=()=>Puz.open('rated');
 
 const Rush={on:false,left:180,score:0,miss_:0,iv:null,
  start(){this.on=true;this.left=180;this.score=0;this.miss_=0;this.ui();$('pHint').disabled=true;$('pSol').disabled=true;this.nextP();this.resume()},
@@ -345,7 +376,7 @@ const Rush={on:false,left:180,score:0,miss_:0,iv:null,
  pause(){clearInterval(this.iv)},
  ui(){const m=Math.floor(Math.max(0,this.left)/60),s=Math.max(0,this.left)%60;$('rTimer').textContent=m+':'+String(s).padStart(2,'0');$('rTimer').classList.toggle('low',this.left<=20);$('rScore').textContent=this.score;
   [...$('rStrikes').children].forEach((e,i)=>{e.className=i<this.miss_?'x':'';e.textContent=i<this.miss_?'✕':''})},
- nextP(){const r=Math.min(2600,600+this.score*60);Puz.load(pickPuzzle(r));$('pHint').disabled=true;$('pSol').disabled=true;$('pNext').hidden=true},
+ nextP(){const r=Math.min(2600,600+this.score*60);Puz.load(pickPuzzle(r));Packs.near(r+120);$('pHint').disabled=true;$('pSol').disabled=true;$('pNext').hidden=true},
  hit(){this.score++;this.ui();Puz.fb('ok','+1');setTimeout(()=>this.on&&this.nextP(),500)},
  miss(){this.miss_++;this.ui();Puz.done=true;Puz.fb('bad',t('wrong'));if(this.miss_>=3){setTimeout(()=>this.finish(),500);return}setTimeout(()=>this.on&&this.nextP(),700)},
  finish(){if(!this.on)return;this.on=false;clearInterval(this.iv);Puz.done=true;Puz.sync();const best=this.score>S.rush;if(best){S.rush=this.score;saveS()}SFX.end();Ach.check();Tasks.bump('rush5',this.score,true);
@@ -858,7 +889,7 @@ function refreshHome(){if(cur!='home'&&$('s-home').hidden)return;Tasks.render();
   loadPuzzles().then(()=>{const p=dailyPuzzle();const ch=new Chess(p.fen);uciMove(ch,p.moves[0]);const o=ch.turn()=='w'?'white':'black';
     if(!mini)mini=Chessground($('dailyMini'),{viewOnly:true,coordinates:false,animation:{enabled:false},drawable:{enabled:false}});mini.set({fen:ch.fen(),orientation:o})}).catch(()=>{})}
 $('goBots').onclick=()=>{renderBots();go('bots')};
-$('goDaily').onclick=()=>Puz.open('daily');$('goPuz').onclick=()=>Puz.open('rated');$('goRush').onclick=()=>Puz.open('rush');
+$('goDaily').onclick=()=>Puz.open('daily');$('goPuz').onclick=()=>go('ph');$('goRush').onclick=()=>Puz.open('rush');
 $('goAnalysis').onclick=()=>{Rev.free();go('rev')};
 $('goHop').onclick=()=>{S.hop=1;saveS();Ach.check(true);location.href='hop.html'};
 $('goOnline').onclick=()=>Online.open();

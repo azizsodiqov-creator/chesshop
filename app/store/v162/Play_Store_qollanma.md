@@ -12,7 +12,7 @@ ChessHop: Play & Learn
 ```
 **Краткое описание**
 ```
-Play chess online, beat 10 bots, solve puzzles and learn with a coach.
+Play chess online, beat 10 bots and solve 290,000+ puzzles with a coach.
 ```
 **Полное описание**
 ```
@@ -31,6 +31,9 @@ LEARN
 • Mistake Gym turns errors from your own games into puzzles
 
 SOLVE
+• More than 290,000 puzzles that work offline
+• 35 themes: forks, pins, sacrifices, mates, endgames and more
+• 4 difficulty levels, from easy to very hard
 • Daily puzzle
 • Rated puzzles that match your level
 • Puzzle Rush: 3 minutes, 3 mistakes
@@ -58,7 +61,7 @@ ChessHop: Играй и учись
 ```
 **Краткое описание**
 ```
-Шахматы онлайн, 10 ботов, задачи, уроки и тренер, который подскажет ошибку.
+Шахматы онлайн, 10 ботов, 290 000+ задач, уроки и личный тренер.
 ```
 **Полное описание**
 ```
@@ -77,6 +80,9 @@ ChessHop — шахматы для начинающих и любителей. �
 • Зал ошибок превращает ваши промахи в задачи
 
 РЕШАЙТЕ
+• Более 290 000 задач, работают без интернета
+• 35 тем: вилки, связки, жертвы, маты, эндшпиль и другие
+• 4 уровня сложности, от лёгкого до очень сложного
 • Задача дня
 • Задачи с рейтингом под ваш уровень
 • Штурм задач: 3 минуты, 3 ошибки
@@ -114,7 +120,7 @@ Yo'l: ☰ → **Тестирование и выпуск** → **Рабочая 
 3. **Что нового** maydoniga:
 ```
 <en-US>
-Welcome to ChessHop! Play chess online or against 10 bots, solve puzzles, take short lessons and learn from your own mistakes with a coach.
+Welcome to ChessHop! Play chess online or against 10 bots, solve 290,000+ puzzles, take short lessons and learn from your own mistakes with a coach.
 </en-US>
 ```
 4. **Далее** → **Сохранить**.

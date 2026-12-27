@@ -119,3 +119,6 @@ on npm as `@playgama/bridge`, the font as `@fontsource/rubik`.
 - `body::before/::after` cover the status bar and the nav bar + banner area. Banner height comes from AdMob `bannerAdSizeChanged`
   (`--adh`, default 64px). `.sticky` uses bottom:-10px (Chrome already subtracts the screen padding).
 - Do not add class `prog` to cards: `.prog` is the 8px progress bar style.
+- Puzzle hub `s-ph` (`Hub`, texts `chess/i18n5.js`): difficulty offset `cx_pdiff`, 35 themes (mode 'theme', unrated, solved counts `cx_thp`).
+  Packs `chess/pz/{4..29}.txt` (269k puzzles, line = id|fen without counters|moves|rating|theme indexes; `pz/index.json` has themes and counts),
+  loaded on demand by `Packs`. `puzzles.json` (23k) stays the core set for daily, adventure and fallback. Built by `tools/mkpz.py` from the Lichess CSV.
