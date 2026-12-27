@@ -565,14 +565,16 @@ const Online={st:'idle',F:null,db:null,uid:null,offset:0,rat:store.get('cx_orat'
   this.qref=this.r('queue/'+key+'/'+this.uid);
   try{await F.set(this.qref,{u:this.uid,r:this.rat,t:F.serverTimestamp()});F.onDisconnect(this.qref).remove()}catch(e){this.st='idle';this.status('err');return}
   this.qoff=F.onValue(this.qref,s=>{const v=s.val();if(v&&v.g&&v.g!='lock')this.matched(v.g)});
-  this.t0=Date.now();this.scan();this.siv=setInterval(()=>this.scan(),2500)},
+  this.t0=Date.now();this.scan();this.siv=setInterval(()=>this.scan(),2100+Math.random()*700)},
  stopSearch(){clearInterval(this.siv);if(this.qoff){this.qoff();this.qoff=null}if(this.qref){this.F.onDisconnect(this.qref).cancel().catch(()=>{});this.F.set(this.qref,null).catch(()=>{});this.qref=null}},
  cancel(){if(this.st=='room'){this.st='idle';this.stopRoom();this.status('idle');this.lobby();return}if(this.st!='search')return;this.st='idle';this.stopSearch();this.status('idle');this.lobby()},
  async scan(){if(this.st!='search'||this.claiming)return;const F=this.F,key=tcKey(this.tc);
   if(Date.now()-this.t0>30000&&!this.noOpp){this.noOpp=true;this.status('noopp')}
   let list;try{list=(await F.get(this.r('queue/'+key))).val()||{}}catch(e){return}
   const wide=Math.min(1500,250+(Date.now()-this.t0)/1000*25);
-  const c=Object.values(list).filter(x=>x&&x.u!=this.uid&&!x.g&&Math.abs((x.r||1200)-this.rat)<=wide&&this.now()-(x.t||0)<180000).sort((a,b)=>a.t-b.t);
+  /* the later player claims the earlier one, otherwise two simultaneous searches lock each other forever; after 9 s anyone may claim (random back-off) */
+  const my=list[this.uid],first=x=>!my||x.t<my.t||(x.t==my.t&&x.u<this.uid),any=Date.now()-this.t0>9000&&Math.random()<.4;
+  const c=Object.values(list).filter(x=>x&&x.u!=this.uid&&!x.g&&(any||first(x))&&Math.abs((x.r||1200)-this.rat)<=wide&&this.now()-(x.t||0)<180000).sort((a,b)=>a.t-b.t);
   if(!c.length||this.st!='search')return;this.claiming=true;
   try{const own=await F.runTransaction(this.qref,v=>{if(!v)return v;if(v.g)return;v.g='lock';return v});
    const ov=own.snapshot.val();if(!own.committed||!ov||ov.g!='lock'){if(ov&&ov.g&&ov.g!='lock')this.matched(ov.g);return}
